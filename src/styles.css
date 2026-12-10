@@ -160,3 +160,7 @@ button{cursor:pointer}
 .oi-actions{display:flex;gap:8px;align-items:center;white-space:nowrap}
 .oi-page .workspace-table{min-width:650px}
 @media(max-width:700px){.oi-form{grid-template-columns:1fr}.oi-average{grid-template-columns:1fr}.oi-tabs{width:100%}.oi-tabs button{flex:1;justify-content:center}.oi-page .workspace-page-head{align-items:flex-start}}
+
+
+.finance-auto-source{display:inline-flex;margin-top:4px;padding:3px 6px;border-radius:5px;background:var(--accent-soft);color:var(--text);font-size:9px}
+.finance-auto-lock{color:var(--muted);font-size:9px;white-space:nowrap}
