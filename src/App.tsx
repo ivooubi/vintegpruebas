@@ -60,10 +60,11 @@ function App() {
   const [mobileFilter, setMobileFilter] = useState(false);
 
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     let cancelled = false;
     const loadLots = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("lots")
         .select("id,sku,name,description,category,quality,image_paths,base_price_per_kg,minimum_kg,stock_kg,lot_price_tiers(min_kg,price_per_kg)")
         .eq("is_active", true)
@@ -80,7 +81,7 @@ function App() {
       const mapped: Lot[] = data.map((row: any) => {
         const imagePath = Array.isArray(row.image_paths) ? row.image_paths[0] : "";
         const image = imagePath
-          ? (imagePath.startsWith("http") ? imagePath : supabase.storage.from("lot-images").getPublicUrl(imagePath).data.publicUrl)
+          ? (imagePath.startsWith("http") ? imagePath : client.storage.from("lot-images").getPublicUrl(imagePath).data.publicUrl)
           : demoLots[0].image;
         return {
           id: row.id,
@@ -105,13 +106,14 @@ function App() {
   }, []);
 
   const submitOrder = async () => {
-    if (!supabase || !liveCatalog) {
+    const client = supabase;
+    if (!client || !liveCatalog) {
       setOrderError("El envío real estará disponible cuando se configure Supabase y haya lotes publicados.");
       return;
     }
     setSubmittingOrder(true);
     setOrderError("");
-    const { data, error } = await supabase.rpc("create_guest_order", {
+    const { data, error } = await client.rpc("create_guest_order", {
       p_customer_name: customerName,
       p_customer_email: customerEmail,
       p_customer_phone: customerPhone,
