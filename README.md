@@ -64,7 +64,7 @@ El workflow de despliegue está en `.github/workflows/deploy.yml`. Para activarl
 3. Añadir las variables de Actions `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Ejecutar de nuevo **Deploy Vinteg to GitHub Pages**.
 
-La comprobación de TypeScript y Vite terminó correctamente en la PR #3, que verificó una versión anterior a la sección de pedidos e inventario actual. Una ejecución anterior también informó de una vulnerabilidad de severidad alta en una dependencia; está pendiente identificarla y revisarla antes de producción. Pages debe habilitarse en los ajustes del repositorio para verificar el despliegue público.
+La comprobación de TypeScript y Vite terminó correctamente en la PR #3, que verificó una versión anterior a la sección de pedidos e inventario actual. Vite se actualizó de 7.2.2 a 7.3.8 para corregir el aviso de severidad alta CVE-2026-39363. La nueva comprobación `npm audit --audit-level=high` y la compilación TypeScript/Vite pasaron en la PR #6. Esto confirma que no quedan avisos de severidad alta o crítica en esa auditoría; no equivale a certificar que no existan avisos de menor severidad. Pages debe habilitarse en los ajustes del repositorio para verificar el despliegue público.
 
 ## Alcance aprobado
 
