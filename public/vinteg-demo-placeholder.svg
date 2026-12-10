@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">Imagen de demostración Vinteg</title><desc id="d">Ilustración neutra de una prenda vintage sobre fondo claro.</desc>
+<rect width="1200" height="800" fill="#eeeae0"/>
+<circle cx="600" cy="370" r="240" fill="#e1d7c3"/>
+<path d="M470 215 535 180 600 235 665 180 730 215 830 330 745 385 700 320 700 610 500 610 500 320 455 385 370 330Z" fill="#b9a98b" stroke="#887b65" stroke-width="12" stroke-linejoin="round"/>
+<path d="M535 180Q600 280 665 180M500 320 600 375 700 320" fill="none" stroke="#887b65" stroke-width="10"/>
+<text x="600" y="710" text-anchor="middle" fill="#514b40" font-family="Arial,sans-serif" font-size="26" letter-spacing="8">VINTEG · DEMO</text>
+</svg>
