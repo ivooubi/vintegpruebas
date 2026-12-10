@@ -95,3 +95,14 @@ Separate restricted administrator workspace:
 
 ## Open operational requirements
 Before production: adult responsible person must handle any commercial accounts, contracts, payments or legally binding business operations. Confirm shipping, returns, privacy notice, terms and data-retention policy. Configure Google OAuth credentials and production redirect URLs.
+
+
+## Legal, privacidad y cumplimiento (fase preliminar)
+
+- Centro legal visible con aviso legal, privacidad, cookies/almacenamiento, condiciones de compra, devoluciones y contacto/derechos.
+- La documentación es un borrador: faltan identidad y datos de contacto del titular, bases definitivas, plazos de conservación, revisión de proveedores y condiciones B2B/B2C.
+- Registro y chat están temporalmente bloqueados; las solicitudes reales y pagos continúan desactivados.
+- No se cargan fuentes Google ni imágenes de Unsplash en el catálogo demo. Supabase Auth conserva la sesión en localStorage para la función de inicio de sesión.
+- No hay banner de cookies opcionales porque no se han incorporado analítica ni publicidad. Debe realizarse auditoría en navegador y añadir una CMP antes de cualquier tecnología no necesaria.
+- Supabase está en región primaria eu-west-1 (Irlanda). La residencia de la base principal no acredita por sí sola el lugar de copias, logs, soporte o subencargados.
+- Ver lista de pendientes y alcance legal en docs/LEGAL_READINESS.md.
