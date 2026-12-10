@@ -13,6 +13,7 @@ type Transaction = {
   payment_status: "paid" | "pending" | "void";
   occurred_on: string;
   created_at: string;
+  inventory_item_id: string | null;
 };
 type Goal = { id: string; user_id: string; month: string; target_sales: number; target_profit: number };
 const currency = (value: number) => value.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
@@ -65,7 +66,7 @@ export default function FinancePage() {
     if(!supabase)return;
     setLoading(true);setError("");
     const query=supabase.from("financial_transactions")
-      .select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at")
+      .select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at,inventory_item_id")
       .eq("user_id",uid).order("occurred_on",{ascending:false}).limit(1000);
     const [txResult,goalResult]=await Promise.all([
       query,
@@ -118,8 +119,8 @@ export default function FinancePage() {
     setSaving(true);setError("");setNotice("");
     const payload={user_id:user.id,type:kind,category,description:description.trim()||null,amount:value,payment_status:paymentStatus,occurred_on:date};
     const result=editingId
-      ? await supabase.from("financial_transactions").update(payload).eq("id",editingId).eq("user_id",user.id).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at").single()
-      : await supabase.from("financial_transactions").insert(payload).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at").single();
+      ? await supabase.from("financial_transactions").update(payload).eq("id",editingId).eq("user_id",user.id).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at,inventory_item_id").single()
+      : await supabase.from("financial_transactions").insert(payload).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at,inventory_item_id").single();
     setSaving(false);
     if(result.error||!result.data){setError("No se pudo guardar el movimiento. "+(result.error?.message??""));return;}
     const saved=result.data as Transaction;
@@ -152,8 +153,8 @@ export default function FinancePage() {
 
   const exportCsv=()=>{
     const lines=[
-      ["Fecha","Tipo","Categoría","Descripción","Importe","Estado de cobro"],
-      ...filteredRows.map(r=>[r.occurred_on,r.type==="income"?"Ingreso":"Gasto",r.category,r.description??"",Number(r.amount).toFixed(2),r.payment_status==="paid"?"Cobrado/pagado":r.payment_status==="pending"?"Pendiente":"Anulado"])
+      ["Fecha","Tipo","Categoría","Descripción","Importe","Estado de cobro","Origen"],
+      ...filteredRows.map(r=>[r.occurred_on,r.type==="income"?"Ingreso":"Gasto",r.category,r.description??"",Number(r.amount).toFixed(2),r.payment_status==="paid"?"Cobrado/pagado":r.payment_status==="pending"?"Pendiente":"Anulado",r.inventory_item_id?"Inventario":"Manual"])
     ];
     const csv="\uFEFF"+lines.map(line=>line.map(csvCell).join(";")).join("\r\n");
     const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
@@ -182,7 +183,7 @@ export default function FinancePage() {
           <div className="chart-legend"><span><i/> Ingresos</span><span><i/> Gastos</span></div>
         </section>
         <section className="workspace-panel"><div className="workspace-panel-head"><div><h2>Movimientos</h2><p>Los registros se guardan en tu cuenta.</p></div></div>
-          {loading?<div className="finance-empty"><LoaderCircle className="finance-spin" size={22}/></div>:filteredRows.length===0?<div className="finance-empty"><Wallet size={24}/><strong>Aún no hay movimientos</strong><p>Añade un ingreso o un gasto para empezar a ver tus resultados.</p></div>:<div className="finance-table-wrap"><table className="workspace-table finance-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Estado</th><th>Importe</th><th></th></tr></thead><tbody>{filteredRows.map(r=><tr key={r.id}><td>{new Date(r.occurred_on+"T12:00:00").toLocaleDateString("es-ES")}</td><td><strong>{r.description||r.category}</strong><small className="finance-category">{r.category}</small></td><td><span className={"finance-status "+r.payment_status}>{r.payment_status==="paid"?(r.type==="income"?"Cobrado":"Pagado"):r.payment_status==="pending"?"Pendiente":"Anulado"}</span></td><td className={r.type==="income"?"finance-income":"finance-expense"}>{r.type==="income"?"+":"−"}{currency(Number(r.amount))}</td><td><div className="finance-row-actions"><button className="finance-delete" title="Editar movimiento" aria-label="Editar movimiento" onClick={()=>startEditing(r)}><Pencil size={14}/></button><button className="finance-delete" title="Eliminar movimiento" aria-label="Eliminar movimiento" onClick={()=>void removeTransaction(r.id)}><Trash2 size={15}/></button></div></td></tr>)}</tbody></table></div>}
+          {loading?<div className="finance-empty"><LoaderCircle className="finance-spin" size={22}/></div>:filteredRows.length===0?<div className="finance-empty"><Wallet size={24}/><strong>Aún no hay movimientos</strong><p>Añade un ingreso o un gasto para empezar a ver tus resultados.</p></div>:<div className="finance-table-wrap"><table className="workspace-table finance-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Estado</th><th>Importe</th><th></th></tr></thead><tbody>{filteredRows.map(r=><tr key={r.id}><td>{new Date(r.occurred_on+"T12:00:00").toLocaleDateString("es-ES")}</td><td><strong>{r.description||r.category}</strong><small className="finance-category">{r.category}</small>{r.inventory_item_id&&<small className="finance-auto-source">Venta automática · Inventario</small>}</td><td><span className={"finance-status "+r.payment_status}>{r.payment_status==="paid"?(r.type==="income"?"Cobrado":"Pagado"):r.payment_status==="pending"?"Pendiente":"Anulado"}</span></td><td className={r.type==="income"?"finance-income":"finance-expense"}>{r.type==="income"?"+":"−"}{currency(Number(r.amount))}</td><td>{r.inventory_item_id?<span className="finance-auto-lock">Gestionar desde Inventario</span>:<div className="finance-row-actions"><button className="finance-delete" title="Editar movimiento" aria-label="Editar movimiento" onClick={()=>startEditing(r)}><Pencil size={14}/></button><button className="finance-delete" title="Eliminar movimiento" aria-label="Eliminar movimiento" onClick={()=>void removeTransaction(r.id)}><Trash2 size={15}/></button></div>}</td></tr>)}</tbody></table></div>}
         </section>
       </div>
       <div className="finance-side">
