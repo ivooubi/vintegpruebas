@@ -1,0 +1,88 @@
+# Vinteg — Product specification
+
+## Product
+Vinteg is a vintage-by-the-kilo supplier with a reseller workspace. It is not a marketplace: customers can buy from Vinteg and optionally manage their own private business records, but cannot list or sell products through Vinteg.
+
+## Approved visual identity
+- Warm off-white: #F7F5EF
+- Soft black: #20201D
+- Mustard accent: #D7AA2B
+- DM Sans + Space Grotesk
+- Practical, modern, commercial; not luxury/premium
+- Responsive light/dark/system theme
+
+## Public website
+Home, catalog, pricing, how it works, FAQ, contact, sign in and registration.
+Catalog supports visual cards and table view, search and filters. Lot detail includes real photos, categories, quality/condition, brands that may appear, minimum kilos, available stock, per-kg price and per-lot volume tiers. Only verified lot information is displayed.
+Cart supports multiple lots in one request. Discount tiers are calculated independently for each lot. Shipping is entered manually by the Vinteg administrator. Orders are requests; no online payment in this phase.
+
+## Reseller account
+Authentication by email/password and Google. Buying as guest remains available. Chat, saved conversations, inventory and financial tools require sign-in.
+Private workspace includes dashboard, orders, inventory, finances, calculators and chat. Each reseller can access only their own private records.
+Desktop uses a left sidebar. Mobile uses a fixed bottom navigation. Tablet uses an adaptive layout.
+Dashboard combines a business summary and available lots.
+
+## Orders
+Statuses: request received, pending confirmation, accepted, preparing, shipped, delivered, rejected and cancelled.
+Order details include lots, kilos, price breakdown, contact/shipping details, manual shipping cost and status history.
+Delivered orders create an inventory entry automatically. Reseller can edit or remove erroneous inventory entries without changing the source order.
+Pending purchases appear as “Pedidos por llegar” until delivery.
+
+## Inventory
+Two views: batches/lots and individual garments. A batch can be split into individual garments. Cost allocation supports both automatic average cost and manual per-garment costs. All corrections are editable and traceable.
+
+## Finance tools
+- Income, expenses and net profit
+- Monthly performance charts
+- Profit margin per garment
+- Average purchase cost per kg
+- Profitability per purchased lot
+- Outstanding receivables
+- Monthly sales and profit targets
+- Export to Excel or PDF
+
+## Calculators
+- Cost per garment
+- Suggested selling price
+- Profit and margin
+- Volume discount by kg
+- Lot profitability
+- Break-even point
+
+## Chat and media retention
+Chat requires a signed-in account. Conversations are private and retained as text history. Chat images are automatically deleted 72 hours after upload; the UI explains the expiry. Catalog lot images are not affected. Any files needed to document an unresolved order issue must be handled through a separate, explicitly retained order attachment flow rather than silently relying on expiring chat media.
+
+## Notifications
+In-app and email notifications for order events and new chat messages. Reseller can configure email preferences.
+
+## Admin
+Separate restricted administrator workspace:
+- Create/edit/archive lots, manage real photos and stock
+- Configure each lot's own price and volume tiers
+- Manage requests and status history
+- Set shipping cost manually
+- View customer contact details and order history
+- Manage chat
+- View aggregate Vinteg sales statistics
+- Edit FAQ content
+
+## Security and platform
+- Supabase Auth, Postgres, Realtime and Storage.
+- RLS on every exposed table; ownership checks on all reseller data.
+- Admin authorization must use trusted server-controlled role data, never editable user metadata.
+- Never expose service-role/secret keys in the browser.
+- Guest order requests must be protected against abuse and collect only necessary personal data.
+- No online payment processing in this phase.
+- GitHub Pages is static hosting; Supabase provides backend services.
+- Never use invented demo stock, pricing, revenue or profit as real business data. Demo figures must be clearly labelled.
+
+## Implementation phases
+1. Responsive frontend foundation and design system.
+2. Catalog, lot management, cart and guest order requests.
+3. Authentication, profiles and role-based admin access.
+4. Reseller inventory, finance and calculators.
+5. Private chat, Realtime, media lifecycle cleanup and notifications.
+6. Security review, accessibility, build checks and deployment.
+
+## Open operational requirements
+Before production: adult responsible person must handle any commercial accounts, contracts, payments or legally binding business operations. Confirm shipping, returns, privacy notice, terms and data-retention policy. Configure Google OAuth credentials and production redirect URLs.
