@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "./lib/supabase";
 import WorkspacePage from "./WorkspacePages";
+import ChatPage from "./ChatPage";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
   Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp,
@@ -175,6 +176,8 @@ function App() {
             </>
           ) : active==="Pedidos" || active==="Inventario" || active==="Finanzas" || active==="Calculadoras" ? (
             <WorkspacePage page={active}/>
+          ) : active==="Chat" ? (
+            <ChatPage/>
           ) : (
             <section className="placeholder-page"><div className="eyebrow">ESPACIO RESELLER</div><h1>{active}<span>.</span></h1><p>Esta sección se conectará a Supabase en una fase posterior. La estructura de producto y sus permisos ya están definidos.</p><button className="button button-dark" onClick={()=>go("Catálogo")}>Volver al catálogo <ArrowRight size={16}/></button></section>
           )}
