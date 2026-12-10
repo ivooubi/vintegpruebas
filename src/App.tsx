@@ -59,6 +59,51 @@ function App() {
   const [customerAddress, setCustomerAddress] = useState("");
   const [mobileFilter, setMobileFilter] = useState(false);
 
+  useEffect(() => {
+    if (!supabase) return;
+    let cancelled = false;
+    const loadLots = async () => {
+      const { data, error } = await supabase
+        .from("lots")
+        .select("id,sku,name,description,category,quality,image_paths,base_price_per_kg,minimum_kg,stock_kg,lot_price_tiers(min_kg,price_per_kg)")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+      if (cancelled) return;
+      if (error) {
+        setCatalogMessage("No se pudo cargar el catálogo real. Se muestran datos de ejemplo.");
+        return;
+      }
+      if (!data || data.length === 0) {
+        setCatalogMessage("Todavía no hay lotes publicados. Se muestran productos de ejemplo.");
+        return;
+      }
+      const mapped: Lot[] = data.map((row: any) => {
+        const imagePath = Array.isArray(row.image_paths) ? row.image_paths[0] : "";
+        const image = imagePath
+          ? (imagePath.startsWith("http") ? imagePath : supabase.storage.from("lot-images").getPublicUrl(imagePath).data.publicUrl)
+          : demoLots[0].image;
+        return {
+          id: row.id,
+          name: row.name,
+          category: row.description || row.category,
+          group: row.category,
+          quality: row.quality || "Por especificar",
+          price: Number(row.base_price_per_kg),
+          minimum: Number(row.minimum_kg),
+          stock: Number(row.stock_kg),
+          image,
+          tag: "Disponible",
+          tiers: (row.lot_price_tiers || []).map((tier: any) => ({ min: Number(tier.min_kg), price: Number(tier.price_per_kg) })),
+        };
+      });
+      setLots(mapped);
+      setLiveCatalog(true);
+      setCatalogMessage("");
+    };
+    void loadLots();
+    return () => { cancelled = true; };
+  }, []);
+
   const go = (section: Section) => { setActive(section); setMobileMenu(false); setCartOpen(false); };
   const filteredLots = useMemo(() => lots.filter(lot =>
     (category === "Todos" || lot.group === category) &&
