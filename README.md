@@ -4,7 +4,7 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 
 ## Estado actual
 
-- Interfaz responsive para escritorio y móvil, con barra lateral en escritorio y navegación adaptada a móvil.
+- Interfaz responsive para escritorio y móvil, con una navegación simplificada: Inicio, Catálogo, Compras e inventario, Ventas, Finanzas y Herramientas. Chat queda como ayuda secundaria.
 - Catálogo conectado a Supabase y con lotes de demostración claramente identificados.
 - Filtros, vista de tarjetas/tabla, carrito multi-lote y precios por tramos independientes para cada lote.
 - Pedidos conectados a Supabase: cada reseller autenticado consulta sus pedidos y el estado de cada lote.
@@ -20,10 +20,12 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - La autenticación de acceso existente ya está conectada. No se permite el autorregistro desde la web y no se han creado usuarios de prueba. La recuperación de cuentas y el proveedor Google quedan pendientes de la configuración y revisión correspondientes.
 - Google OAuth no debe activarse hasta completar la revisión de privacidad, configurar el proveedor y documentar sus tratamientos.
 - No se habilitarán imágenes ni archivos en el chat hasta tener operativo y probado el borrado automático y la política de conservación.
-- Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV.
+- Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV. El panel Inicio resume ingresos, gastos, beneficio, inventario, pedidos y movimientos recientes con datos reales de la cuenta.
 - Los movimientos financieros y objetivos están protegidos por RLS para que cada cuenta autenticada solo gestione sus propios registros.
 - Las prendas marcadas como vendidas generan automáticamente un ingreso en Finanzas, vinculado a la prenda y sin duplicados. Si se revierte la venta, el movimiento vinculado pasa a anulado; al volver a vender, se actualiza el mismo registro.
 - Los movimientos generados desde Inventario se identifican y se gestionan desde la ficha de la prenda para evitar ediciones incoherentes.
+- La sección Ventas muestra las prendas vendidas, fecha, precio cobrado, coste asignado y margen. Se alimenta del estado de las prendas y no duplica el registro financiero.
+- La experiencia del reseller está organizada alrededor del flujo compras → inventario → ventas → finanzas. El panel principal no utiliza importes de demostración: si la cuenta está vacía, muestra un estado inicial y accesos para empezar.
 - La sincronización completa entre pedidos, inventario y finanzas, exportación Excel/PDF y panel de administración siguen pendientes.
 
 ## Stack

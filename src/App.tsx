@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 import WorkspacePage from "./WorkspacePages";
 import ChatPage from "./ChatPage";
@@ -6,24 +6,24 @@ import FinancePage from "./FinancePage";
 import OrdersInventoryPage from "./OrdersInventoryPage";
 import LegalPage, { type LegalPageId } from "./LegalPages";
 import AuthPage from "./AuthPage";
+import DashboardPage from "./DashboardPage";
 import {
-  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
-  Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp,
-  LayoutDashboard, Menu, MessageCircle, Package, Plus, Search, Settings,
-  ShoppingBag, Sparkles, Sun, Moon, Truck, X, SlidersHorizontal, LogIn, LogOut,
-  List, Grid2X2, Minus, Trash2, ShoppingCart, CheckCircle2
+  ArrowRight, Bell, Calculator, LayoutDashboard, LogIn,
+  LogOut, Menu, MessageCircle, Minus, Package, Plus, ReceiptText, Search,
+  Settings, ShoppingBag, SlidersHorizontal, Sparkles, Sun, Moon, X, Wallet,
+  List, Grid2X2, Trash2, ShoppingCart, CheckCircle2
 } from "lucide-react";
 
-type Section = "Panel" | "Catálogo" | "Pedidos" | "Inventario" | "Finanzas" | "Calculadoras" | "Chat";
+type Section = "Inicio" | "Catálogo" | "Compras e inventario" | "Ventas" | "Finanzas" | "Herramientas" | "Chat";
 type Lot = {
   id: string; name: string; category: string; group: string; quality: string;
   price: number; minimum: number; stock: number; image: string; tag: string;
   tiers: { min: number; price: number }[];
 };
 const sections: { label: Section; icon: typeof LayoutDashboard }[] = [
-  { label: "Panel", icon: LayoutDashboard }, { label: "Catálogo", icon: ShoppingBag },
-  { label: "Pedidos", icon: Package }, { label: "Inventario", icon: Boxes },
-  { label: "Finanzas", icon: ChartNoAxesCombined }, { label: "Calculadoras", icon: Calculator },
+  { label: "Inicio", icon: LayoutDashboard }, { label: "Catálogo", icon: ShoppingBag },
+  { label: "Compras e inventario", icon: Package }, { label: "Ventas", icon: ReceiptText },
+  { label: "Finanzas", icon: Wallet }, { label: "Herramientas", icon: Calculator },
   { label: "Chat", icon: MessageCircle },
 ];
 
@@ -72,12 +72,12 @@ function App() {
       if (!alive) return;
       const email = data.session?.user.email ?? null;
       setUserEmail(email);
-      setActive(email ? "Panel" : "Catálogo");
+      setActive(email ? "Inicio" : "Catálogo");
     });
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       const email = session?.user.email ?? null;
       setUserEmail(email);
-      if (event === "SIGNED_IN" && email) { setShowLogin(false); setActive("Panel"); }
+      if (event === "SIGNED_IN" && email) { setShowLogin(false); setActive("Inicio"); }
       if (event === "SIGNED_OUT") { setShowLogin(false); setActive("Catálogo"); }
     });
     return () => { alive = false; authListener.subscription.unsubscribe(); };
@@ -155,12 +155,12 @@ function App() {
     <div className={dark ? "app dark" : "app"}>
       <aside className={mobileMenu ? "sidebar open" : "sidebar"}>
         <div className="brand"><div className="brand-mark">V</div><span>vinteg<span className="brand-dot">.</span></span></div>
-        <div className="workspace-label">ESPACIO RESELLER</div>
-        <nav className="nav-list">{sections.map(({label,icon:Icon})=><button key={label} className={active===label?"nav-item active":"nav-item"} onClick={()=>go(label)}><Icon size={18}/><span>{label}</span>{label==="Pedidos"&&<span className="nav-count">2</span>}</button>)}</nav>
+        <div className="workspace-label">GESTIÓN DE NEGOCIO</div>
+        <nav className="nav-list">{sections.map(({label,icon:Icon})=><button key={label} className={active===label?"nav-item active":"nav-item"} onClick={()=>go(label)}><Icon size={18}/><span>{label}</span></button>)}</nav>
         <div className="sidebar-bottom">
-          <button className="nav-item"><CircleHelp size={18}/><span>Centro de ayuda</span></button>
+          <button className={active==="Chat"?"nav-item active":"nav-item"} onClick={()=>go("Chat")}><MessageCircle size={18}/><span>Ayuda y chat</span></button>
           <button className="nav-item"><Settings size={18}/><span>Configuración</span></button>
-          <div className="profile-card"><div className="avatar">IV</div><div className="profile-copy"><strong>Mi tienda</strong><span>Cuenta reseller · demo</span></div><ChevronDown size={16} className="muted-icon"/></div>
+          <div className="profile-card"><div className="avatar">{userEmail?.slice(0,2).toUpperCase()??"VR"}</div><div className="profile-copy"><strong>Mi cuenta</strong><span>{userEmail??"Espacio reseller"}</span></div></div>
         </div>
       </aside>
       {mobileMenu&&<button className="scrim" aria-label="Cerrar menú" onClick={()=>setMobileMenu(false)}/>}
@@ -169,7 +169,7 @@ function App() {
           <button className="icon-button mobile-only" aria-label="Abrir menú" onClick={()=>setMobileMenu(true)}><Menu size={20}/></button>
           <div className="breadcrumb"><span>Vinteg</span><span className="slash">/</span><strong>{legalPage ? "Información legal" : active}</strong></div>
           <div className="top-actions">
-            <label className="searchbox"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar lotes..."/></label>
+            {active==="Catálogo"&&<label className="searchbox"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar lotes..."/></label>}
             <button className="icon-button" aria-label="Cambiar tema" onClick={()=>setDark(!dark)}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
             <div className="notification-wrap"><button className="icon-button notification-button" aria-label="Notificaciones" onClick={()=>setNotice(!notice)}><Bell size={18}/><i/></button>{notice&&<div className="notification-pop"><strong>Notificaciones de ejemplo</strong><p>Los avisos reales se activarán al conectar tu cuenta.</p></div>}</div>
             <button className="icon-button cart-top" aria-label="Abrir carrito" onClick={()=>setCartOpen(true)}><ShoppingCart size={18}/>{cart.length>0&&<i/>}</button>
@@ -177,7 +177,7 @@ function App() {
           </div>
         </header>
         <div className="content">
-          {showLogin ? <AuthPage onSuccess={() => { setShowLogin(false); setActive("Panel"); setLegalPage(null); }} onCancel={() => { setShowLogin(false); setActive("Catálogo"); }} /> : legalPage ? <LegalPage page={legalPage} onNavigate={setLegalPage} onBack={()=>setLegalPage(null)} /> : active==="Catálogo" ? (
+          {showLogin ? <AuthPage onSuccess={() => { setShowLogin(false); setActive("Inicio"); setLegalPage(null); }} onCancel={() => { setShowLogin(false); setActive("Catálogo"); }} /> : legalPage ? <LegalPage page={legalPage} onNavigate={setLegalPage} onBack={()=>setLegalPage(null)} /> : active==="Catálogo" ? (
             <>
               <section className="catalog-intro"><div><div className="eyebrow">STOCK PARA TU NEGOCIO</div><h1>Catálogo<span>.</span></h1><p>Explora los lotes disponibles y prepara tu solicitud de compra.</p></div><button className="button button-dark" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Carrito ({cart.length})</button></section>
               <div className="sample-banner"><Sparkles size={16}/><span>{liveCatalog ? (catalogHasDemo ? "Catálogo conectado. Incluye lotes ficticios de demostración que podrás editar." : "Catálogo conectado: los lotes y tarifas proceden de Supabase.") : (catalogMessage || "Catálogo de demostración: nombres, fotos, precios y existencias son ficticios.")}</span></div>
@@ -186,25 +186,19 @@ function App() {
                 <div className="view-actions"><button className="filter-toggle" onClick={()=>setMobileFilter(!mobileFilter)}><SlidersHorizontal size={16}/> Filtros</button><button className={view==="grid"?"view-button active":"view-button"} aria-label="Vista de cuadrícula" onClick={()=>setView("grid")}><Grid2X2 size={17}/></button><button className={view==="list"?"view-button active":"view-button"} aria-label="Vista de lista" onClick={()=>setView("list")}><List size={17}/></button></div>
               </section>
               {mobileFilter&&<div className="mobile-filter-panel"><span>Filtrar por categoría</span>{["Todos","Mixto","Deportivo","Denim","Outdoor"].map(c=><button key={c} onClick={()=>{setCategory(c);setMobileFilter(false)}}>{c}</button>)}</div>}
-              <div className="results-row"><span>{filteredLots.length} lotes de ejemplo</span><span>Precios configurados por lote</span></div>
+              <div className="results-row"><span>{filteredLots.length} {liveCatalog?"lotes disponibles":"lotes de demostración"}</span><span>Precios configurados por lote</span></div>
               <section className={view==="grid"?"catalog-grid":"catalog-list"}>
                 {filteredLots.map(lot=><LotCard key={lot.id} lot={lot} onAdd={()=>addLot(lot)} list={view==="list"}/>)}
                 {filteredLots.length===0&&<div className="empty-state">No encontramos lotes con esa búsqueda.</div>}
               </section>
             </>
-          ) : active==="Panel" ? (
-            <>
-              <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={13}/> TU ESPACIO DE TRABAJO</div><h1>Buenos días<span>.</span></h1><p>Controla tus compras y mantén tu negocio al día.</p></div><button className="button button-dark" onClick={()=>go("Catálogo")}><Plus size={17}/> Explorar lotes</button></section>
-              <section className="metrics-grid"><Metric icon={<ShoppingBag size={18}/>} label="Pedidos activos" value="2" delta="Datos de muestra" tone="neutral"/><Metric icon={<Boxes size={18}/>} label="Kilos en inventario" value="25,5 kg" delta="Datos de muestra" tone="neutral"/><Metric icon={<ArrowUpRight size={18}/>} label="Ingresos registrados" value="640,00 €" delta="Datos de muestra" tone="up"/><Metric icon={<Activity size={18}/>} label="Beneficio neto" value="185,00 €" delta="Datos de muestra" tone="up"/></section>
-              <section className="section-heading"><div><div className="eyebrow">DESCUBRE STOCK</div><h2>Lotes disponibles</h2><p>Encuentra el próximo lote para tu tienda.</p></div><button className="text-link" onClick={()=>go("Catálogo")}>Ver catálogo completo <ArrowRight size={16}/></button></section>
-              <section className="lots-grid">{lots.slice(0,3).map(lot=><LotCard key={lot.id} lot={lot} onAdd={()=>addLot(lot)}/>)}</section>
-              <section className="lower-grid"><article className="panel-card"><div className="card-heading"><div><h3>Pedidos por llegar</h3><p>Compras que todavía están en camino.</p></div><button className="icon-button" onClick={()=>go("Pedidos")}><ArrowRight size={17}/></button></div><div className="order-line"><div className="order-icon"><Truck size={18}/></div><div className="order-copy"><strong>Pedido de demostración</strong><span>El seguimiento se activará al conectar Supabase.</span></div><span className="status status-wait">Ejemplo</span></div></article><article className="panel-card"><div className="card-heading"><div><h3>Objetivo mensual</h3><p>Tu progreso de ventas.</p></div><span className="goal-month">DEMO</span></div><div className="goal-value"><strong>640 €</strong><span>de 1.000 €</span></div><div className="progress-track"><div className="progress-fill"/></div><div className="goal-foot"><span>Datos ilustrativos</span><span>Se configurará después</span></div></article></section>
-            </>
+          ) : active==="Inicio" ? (
+            <DashboardPage onNavigate={go}/>
           ) : active==="Finanzas" ? (
             <FinancePage/>
-          ) : active==="Pedidos" || active==="Inventario" ? (
-            <OrdersInventoryPage initialView={active==="Pedidos"?"orders":"inventory"}/>
-          ) : active==="Calculadoras" ? (
+          ) : active==="Compras e inventario" || active==="Ventas" ? (
+            <OrdersInventoryPage initialView={active==="Ventas"?"sales":"orders"}/>
+          ) : active==="Herramientas" ? (
             <WorkspacePage page="Calculadoras"/>
           ) : active==="Chat" ? (
             <ChatPage/>
@@ -215,7 +209,7 @@ function App() {
         </div>
         {cart.length>0&&<button className="cart-float" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Ver carrito <b>{cartCount} kg</b></button>}
       </main>
-      <nav className="mobile-nav">{sections.slice(0,5).map(({label,icon:Icon})=><button key={label} className={active===label?"mobile-nav-item active":"mobile-nav-item"} onClick={()=>go(label)}><Icon size={19}/><span>{label}</span></button>)}<button className="mobile-nav-item" onClick={()=>go("Chat")}><MessageCircle size={19}/><span>Chat</span></button></nav>
+      <nav className="mobile-nav">{sections.slice(0,5).map(({label,icon:Icon})=><button key={label} className={active===label?"mobile-nav-item active":"mobile-nav-item"} onClick={()=>go(label)}><Icon size={19}/><span>{label==="Compras e inventario"?"Compras":label}</span></button>)}</nav>
       {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}>
         <div className="drawer-head"><div><div className="eyebrow">TU SELECCIÓN</div><h2>Carrito</h2></div><button className="icon-button" onClick={()=>{setCartOpen(false);setCheckout(false)}} aria-label="Cerrar carrito"><X size={18}/></button></div>
         {orderPreview ? <div className="order-preview"><CheckCircle2 size={34}/><h3>Solicitud recibida</h3><p>Esta es una previsualización; no se ha registrado ningún pedido real.</p><button className="button button-dark" onClick={()=>{setOrderPreview(false);setCheckout(false);setCartOpen(false)}}>Entendido</button></div> : checkout ? <>
@@ -239,10 +233,8 @@ function App() {
 function LotCard({lot,onAdd,list=false}:{lot:Lot;onAdd:()=>void;list?:boolean}) {
   return <article className={list?"lot-card lot-row":"lot-card"}>
     <div className="lot-image"><img src={lot.image} alt={"Imagen ilustrativa de "+lot.name}/><span className="lot-tag">{lot.tag}</span></div>
-    <div className="lot-info"><div className="lot-meta"><span>{lot.id}</span><span>·</span><span>{lot.group}</span><span>·</span><span>Calidad {lot.quality}</span></div><h3>{lot.name}</h3><p>{lot.category}</p><div className="lot-details"><span>Mínimo: {lot.minimum} kg</span><span>Stock demo: {lot.stock} kg</span></div><div className="lot-footer"><div><strong>{euro(lot.price)}</strong><span>/ kg desde</span></div><button className="add-button" onClick={onAdd}><Plus size={16}/><span>Añadir al carrito</span></button></div></div>
+    <div className="lot-info"><div className="lot-meta"><span>{lot.id}</span><span>·</span><span>{lot.group}</span><span>·</span><span>Calidad {lot.quality}</span></div><h3>{lot.name}</h3><p>{lot.category}</p><div className="lot-details"><span>Mínimo: {lot.minimum} kg</span><span>{lot.tag==="Ejemplo"?"Stock de ejemplo":"Stock disponible"}: {lot.stock} kg</span></div><div className="lot-footer"><div><strong>{euro(lot.price)}</strong><span>/ kg desde</span></div><button className="add-button" onClick={onAdd}><Plus size={16}/><span>Añadir al carrito</span></button></div></div>
   </article>;
 }
-function Metric({icon,label,value,delta,tone}:{icon:ReactNode;label:string;value:string;delta:string;tone:"neutral"|"up"}) {
-  return <article className="metric-card"><div className="metric-top"><span className="metric-icon">{icon}</span><span className={tone==="up"?"metric-trend positive":"metric-trend"}>{tone==="up"?<ArrowUpRight size={14}/>:<ArrowDownRight size={14}/>} {delta}</span></div><span className="metric-label">{label}</span><strong className="metric-value">{value}</strong></article>;
-}
+
 export default App;
