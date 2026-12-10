@@ -140,7 +140,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
 
   return <section className="workspace-page oi-page">
     <div className="workspace-page-head"><div><div className="eyebrow">ESPACIO RESELLER · PRIVADO</div><h1>{view==="orders"?"Compras":view==="sales"?"Ventas":"Inventario"}<span>.</span></h1><p>{view==="orders"?"Consulta tus compras y los lotes que están por llegar.":view==="sales"?"Consulta las prendas vendidas y el margen que has generado.":"Controla tus lotes recibidos y las prendas que tienes disponibles."}</p></div>
-      {view==="inventory"&&<button className="button button-dark" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/> Añadir prenda</button>}
+      {view==="inventory"?<button className="button button-dark" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/> Añadir prenda</button>:view==="sales"?<button className="button button-dark" onClick={()=>setView("inventory")}><Plus size={16}/> Registrar venta</button>:null}
     </div>
     <div className="workspace-tabs oi-tabs">
       <button className={view==="orders"?"selected":""} onClick={()=>{setView("orders");setSearch("");setError("");}}><Truck size={14}/> Pedidos</button>
