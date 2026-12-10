@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "./lib/supabase";
 import { ArrowRight, Check, CircleUserRound, LoaderCircle, LogOut, MessageCircle, Send, ShieldCheck } from "lucide-react";
-import type { User } from "@supabase/supabase-js";
+import type { User, RealtimeChannel } from "@supabase/supabase-js";
 
 type ChatMessage = { id: string; conversation_id: string; sender_id: string; content: string; created_at: string };
 type Conversation = { id: string; status: "open" | "closed"; subject: string };
@@ -40,7 +40,7 @@ export default function ChatPage() {
   useEffect(() => {
     if (!supabase || !user) { setConversation(null); setMessages([]); return; }
     let alive = true;
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let channel: RealtimeChannel | null = null;
     const load = async () => {
       setLoadingChat(true); setChatError("");
       const { data: existing, error: readError } = await supabase!
@@ -131,7 +131,7 @@ export default function ChatPage() {
   </div></section>;
 
   return <section className="chat-page">
-    <div className="chat-head"><div><div className="eyebrow">SOPORTE VINTEG</div><h1>Tu conversación<span>.</span></h1><p>Consulta tus pedidos, lotes o cualquier duda.</p></div><button className="chat-logout" onClick={()=>void supabase.auth.signOut()}><LogOut size={15}/> Cerrar sesión</button></div>
+    <div className="chat-head"><div><div className="eyebrow">SOPORTE VINTEG</div><h1>Tu conversación<span>.</span></h1><p>Consulta tus pedidos, lotes o cualquier duda.</p></div><button className="chat-logout" onClick={()=>void supabase!.auth.signOut()}><LogOut size={15}/> Cerrar sesión</button></div>
     <div className="chat-shell">
       <div className="chat-conversation-head"><div className="chat-avatar">V</div><div><strong>Equipo Vinteg</strong><span><i/> Conversación privada · {conversation?.status === "closed" ? "Cerrada" : "Abierta"}</span></div><ShieldCheck size={18}/></div>
       <div className="chat-history">
