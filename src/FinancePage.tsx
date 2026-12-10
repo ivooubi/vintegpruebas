@@ -86,10 +86,10 @@ export default function FinancePage() {
 
   const filteredRows=useMemo(()=>rangeStart?rows.filter(r=>r.occurred_on>=rangeStart):rows,[rows,rangeStart]);
   const totals=useMemo(()=>{
-    const paidIncome=rows.filter(r=>r.type==="income"&&r.payment_status==="paid").reduce((n,r)=>n+Number(r.amount),0);
-    const paidExpense=rows.filter(r=>r.type==="expense"&&r.payment_status==="paid").reduce((n,r)=>n+Number(r.amount),0);
-    const pending=rows.filter(r=>r.type==="income"&&r.payment_status==="pending").reduce((n,r)=>n+Number(r.amount),0);
-    const totalIncome=rows.filter(r=>r.type==="income"&&r.payment_status!=="void").reduce((n,r)=>n+Number(r.amount),0);
+    const paidIncome=filteredRows.filter(r=>r.type==="income"&&r.payment_status==="paid").reduce((n,r)=>n+Number(r.amount),0);
+    const paidExpense=filteredRows.filter(r=>r.type==="expense"&&r.payment_status==="paid").reduce((n,r)=>n+Number(r.amount),0);
+    const pending=filteredRows.filter(r=>r.type==="income"&&r.payment_status==="pending").reduce((n,r)=>n+Number(r.amount),0);
+    const totalIncome=filteredRows.filter(r=>r.type==="income"&&r.payment_status!=="void").reduce((n,r)=>n+Number(r.amount),0);
     return {paidIncome,paidExpense,profit:paidIncome-paidExpense,pending,totalIncome};
   },[filteredRows]);
 
