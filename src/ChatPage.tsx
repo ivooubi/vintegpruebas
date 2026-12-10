@@ -5,6 +5,7 @@ import type { User, RealtimeChannel } from "@supabase/supabase-js";
 
 type ChatMessage = { id: string; conversation_id: string; sender_id: string; content: string; created_at: string };
 type Conversation = { id: string; status: "open" | "closed"; subject: string };
+const LEGAL_REVIEW_COMPLETE = false;
 
 export default function ChatPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -24,7 +25,7 @@ export default function ChatPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!supabase) { setChecking(false); return; }
+    if (!LEGAL_REVIEW_COMPLETE || !supabase) { setChecking(false); return; }
     let alive = true;
     void supabase.auth.getSession().then(({ data }) => {
       if (alive) { setUser(data.session?.user ?? null); setChecking(false); }
@@ -38,7 +39,7 @@ export default function ChatPage() {
   }, []);
 
   useEffect(() => {
-    if (!supabase || !user) { setConversation(null); setMessages([]); return; }
+    if (!LEGAL_REVIEW_COMPLETE || !supabase || !user) { setConversation(null); setMessages([]); return; }
     let alive = true;
     let channel: RealtimeChannel | null = null;
     const load = async () => {
@@ -111,6 +112,7 @@ export default function ChatPage() {
     setDraft("");
   };
 
+  if (!LEGAL_REVIEW_COMPLETE) return <section className="chat-page"><div className="chat-empty legal-gate"><ShieldCheck size={30}/><h2>Acceso temporalmente desactivado</h2><p>El registro y el chat se habilitarán cuando el titular complete la información de privacidad, el canal para ejercer derechos y la revisión de los proveedores.</p><p>No se están creando cuentas ni guardando mensajes desde esta pantalla.</p></div></section>;
   if (!supabase) return <section className="chat-page"><div className="chat-empty"><ShieldCheck size={30}/><h2>Chat privado</h2><p>Falta configurar la conexión de Supabase para habilitar el inicio de sesión.</p></div></section>;
   if (checking) return <section className="chat-page"><div className="chat-empty"><LoaderCircle className="spin" size={26}/><p>Comprobando sesión…</p></div></section>;
   if (!user) return <section className="chat-page"><div className="auth-card">
