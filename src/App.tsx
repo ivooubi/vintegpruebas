@@ -5,11 +5,12 @@ import ChatPage from "./ChatPage";
 import FinancePage from "./FinancePage";
 import OrdersInventoryPage from "./OrdersInventoryPage";
 import LegalPage, { type LegalPageId } from "./LegalPages";
+import AuthPage from "./AuthPage";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
   Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp,
   LayoutDashboard, Menu, MessageCircle, Package, Plus, Search, Settings,
-  ShoppingBag, Sparkles, Sun, Moon, Truck, X, SlidersHorizontal,
+  ShoppingBag, Sparkles, Sun, Moon, Truck, X, SlidersHorizontal, LogIn, LogOut,
   List, Grid2X2, Minus, Trash2, ShoppingCart, CheckCircle2
 } from "lucide-react";
 
@@ -40,7 +41,9 @@ const euro = (n: number) => n.toLocaleString("es-ES", { style: "currency", curre
 const unitPrice = (lot: Lot, kg: number) => [...lot.tiers].sort((a,b)=>b.min-a.min).find(t=>kg>=t.min)?.price ?? lot.price;
 
 function App() {
-  const [active, setActive] = useState<Section>("Panel");
+  const [active, setActive] = useState<Section>("Catálogo");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [showLogin, setShowLogin] = useState(false);
   const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
   const [lots, setLots] = useState<Lot[]>(demoLots);
   const [liveCatalog, setLiveCatalog] = useState(false);
@@ -61,6 +64,24 @@ function App() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [mobileFilter, setMobileFilter] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      const email = data.session?.user.email ?? null;
+      setUserEmail(email);
+      setActive(email ? "Panel" : "Catálogo");
+    });
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      const email = session?.user.email ?? null;
+      setUserEmail(email);
+      if (event === "SIGNED_IN" && email) { setShowLogin(false); setActive("Panel"); }
+      if (event === "SIGNED_OUT") { setShowLogin(false); setActive("Catálogo"); }
+    });
+    return () => { alive = false; authListener.subscription.unsubscribe(); };
+  }, []);
 
   useEffect(() => {
     const client = supabase;
@@ -109,7 +130,10 @@ function App() {
     return () => { cancelled = true; };
   }, []);
 
-  const go = (section: Section) => { setActive(section); setLegalPage(null); setMobileMenu(false); setCartOpen(false); };
+  const go = (section: Section) => {
+    if (section !== "Catálogo" && !userEmail) { setShowLogin(true); setMobileMenu(false); return; }
+    setShowLogin(false); setActive(section); setLegalPage(null); setMobileMenu(false); setCartOpen(false);
+  };
   const filteredLots = useMemo(() => lots.filter(lot =>
     (category === "Todos" || lot.group === category) &&
     (lot.name + " " + lot.category + " " + lot.id).toLowerCase().includes(query.toLowerCase())
@@ -149,11 +173,11 @@ function App() {
             <button className="icon-button" aria-label="Cambiar tema" onClick={()=>setDark(!dark)}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
             <div className="notification-wrap"><button className="icon-button notification-button" aria-label="Notificaciones" onClick={()=>setNotice(!notice)}><Bell size={18}/><i/></button>{notice&&<div className="notification-pop"><strong>Notificaciones de ejemplo</strong><p>Los avisos reales se activarán al conectar tu cuenta.</p></div>}</div>
             <button className="icon-button cart-top" aria-label="Abrir carrito" onClick={()=>setCartOpen(true)}><ShoppingCart size={18}/>{cart.length>0&&<i/>}</button>
-            <div className="top-avatar">IV</div>
+            {userEmail ? <button className="button auth-top-button" onClick={() => void supabase?.auth.signOut()} title={userEmail}><LogOut size={15}/> Salir</button> : <button className="button button-dark auth-top-button" onClick={() => setShowLogin(true)}><LogIn size={15}/> Iniciar sesión</button>}
           </div>
         </header>
         <div className="content">
-          {legalPage ? <LegalPage page={legalPage} onNavigate={setLegalPage} onBack={()=>setLegalPage(null)} /> : active==="Catálogo" ? (
+          {showLogin ? <AuthPage onSuccess={() => { setShowLogin(false); setActive("Panel"); setLegalPage(null); }} onCancel={() => { setShowLogin(false); setActive("Catálogo"); }} /> : legalPage ? <LegalPage page={legalPage} onNavigate={setLegalPage} onBack={()=>setLegalPage(null)} /> : active==="Catálogo" ? (
             <>
               <section className="catalog-intro"><div><div className="eyebrow">STOCK PARA TU NEGOCIO</div><h1>Catálogo<span>.</span></h1><p>Explora los lotes disponibles y prepara tu solicitud de compra.</p></div><button className="button button-dark" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Carrito ({cart.length})</button></section>
               <div className="sample-banner"><Sparkles size={16}/><span>{liveCatalog ? (catalogHasDemo ? "Catálogo conectado. Incluye lotes ficticios de demostración que podrás editar." : "Catálogo conectado: los lotes y tarifas proceden de Supabase.") : (catalogMessage || "Catálogo de demostración: nombres, fotos, precios y existencias son ficticios.")}</span></div>
