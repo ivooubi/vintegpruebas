@@ -1,22 +1,30 @@
-# Vinteg pruebas
+# Vinteg
 
-Aplicación web para proveedor de ropa vintage al kilo orientada a resellers.
+Plataforma para proveedor de ropa vintage al kilo y herramientas privadas para resellers. Vinteg no es un marketplace: los clientes compran a Vinteg y pueden gestionar su propio inventario y finanzas, pero no venden dentro de la plataforma.
 
 ## Estado
-Proyecto inicial. La interfaz y las funciones se irán implementando por fases.
+Primera base responsive y catálogo de demostración con filtros, vista de cuadrícula/lista, carrito multi-lote, cantidades por lote, tramos de precio independientes y previsualización del formulario de solicitud (sin envío real todavía). Todos los lotes, imágenes, precios, stocks y métricas son ficticios y están claramente identificados como datos de muestra. La integración con Supabase y el envío real de solicitudes siguen pendientes. Desarrollo en la rama `phase-1-foundation`. La interfaz actual es una maqueta inicial con datos ilustrativos; todavía no está conectada a Auth ni a datos reales.
 
-## Stack previsto
+## Stack
 - React + TypeScript + Vite
-- Supabase (proyecto existente `vinteg`) para Auth, Postgres y Realtime
-- Diseño responsive basado en el archivo Figma "Vinteg — App móvil para resellers"
+- Supabase Auth, Postgres, Realtime y Storage
+- GitHub Pages para frontend estático
 
-## Funcionalidades previstas
-- Inicio y catálogo de lotes
-- Ficha de lote y calculadora de kilos
-- Carrito y resumen de pedido
-- Contacto y chat conectado a Supabase
+## Decisiones de producto
+Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para el alcance aprobado: catálogo, carrito multi-lote, pedidos como solicitud sin pago online, inventario, finanzas, calculadoras, chat, notificaciones y panel administrativo.
 
-## Configuración
-Las claves públicas de Supabase se configurarán mediante variables de entorno. Nunca incluir claves secretas o `service_role` en el frontend.
+## Desarrollo
+```bash
+npm install
+npm run dev
+npm run build
+```
 
-Las tarifas, lotes y contenidos de demostración deberán validarse antes de publicar la tienda.
+Copia `.env.example` a `.env.local` y configura únicamente la URL del proyecto Supabase y su clave publishable. Nunca incluyas una clave secreta o `service_role` en el frontend.
+
+## Antes de producción
+- Configurar Google OAuth y las URL de redirección.
+- Revisar RLS y permisos de administrador.
+- Confirmar políticas de privacidad, condiciones, devoluciones y logística.
+- Sustituir todos los datos e imágenes de ejemplo por contenido real validado.
+- Verificar la política de eliminación de imágenes del chat a las 72 horas.
