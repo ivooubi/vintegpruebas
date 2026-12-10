@@ -46,3 +46,5 @@ ReactDOM.createRoot(root).render(
     </AppErrorBoundary>
   </React.StrictMode>,
 );
+
+window.dispatchEvent(new Event("viteg-app-started"));
