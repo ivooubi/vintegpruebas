@@ -18,7 +18,9 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - El chat está limitado a texto por ahora. Las imágenes y archivos no se habilitarán hasta tener operativo y probado el borrado automático a las 72 horas.
 - Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV.
 - Los movimientos financieros y objetivos están protegidos por RLS para que cada cuenta autenticada solo gestione sus propios registros.
-- Las ventas de prendas todavía no generan movimientos financieros automáticos. La sincronización completa entre pedidos, inventario y finanzas, exportación Excel/PDF y panel de administración siguen pendientes.
+- Las prendas marcadas como vendidas generan automáticamente un ingreso en Finanzas, vinculado a la prenda y sin duplicados. Si se revierte la venta, el movimiento vinculado pasa a anulado; al volver a vender, se actualiza el mismo registro.
+- Los movimientos generados desde Inventario se identifican y se gestionan desde la ficha de la prenda para evitar ediciones incoherentes.
+- La sincronización completa entre pedidos, inventario y finanzas, exportación Excel/PDF y panel de administración siguen pendientes.
 
 ## Stack
 
