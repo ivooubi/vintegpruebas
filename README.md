@@ -1,67 +1,59 @@
 # Vinteg
 
-Plataforma para proveedor de ropa vintage al kilo y herramientas privadas para resellers. Vinteg no es un marketplace: los clientes compran a Vinteg y pueden gestionar su propio inventario y finanzas, pero no venden dentro de la plataforma.
+Plataforma de proveedor de ropa vintage al kilo con espacio privado para resellers. **No es un marketplace**: los clientes compran a Vinteg y pueden registrar su propio inventario, ventas y gastos, pero no pueden vender dentro de la plataforma.
 
-## Estado
-Primera base responsive y catálogo de demostración con filtros, vista de cuadrícula/lista, carrito multi-lote, cantidades por lote, tramos de precio independientes y previsualización del formulario de solicitud (sin envío real todavía). Todos los lotes, imágenes, precios, stocks y métricas son ficticios y están claramente identificados como datos de muestra. La integración con Supabase y el envío real de solicitudes siguen pendientes. Desarrollo en la rama `phase-1-foundation`. La interfaz actual es una maqueta inicial con datos ilustrativos; todavía no está conectada a Auth ni a datos reales.
+## Estado actual
+
+- Interfaz responsive para escritorio y móvil, con barra lateral en escritorio y navegación adaptada a móvil.
+- Catálogo conectado a Supabase y con lotes de demostración claramente identificados.
+- Filtros, vista de tarjetas/tabla, carrito multi-lote y precios por tramos independientes para cada lote.
+- Estructura inicial de pedidos, inventario, finanzas y seis calculadoras.
+- Solicitudes de compra reales temporalmente desactivadas hasta completar la protección contra abuso y revisar el flujo de privacidad.
+- No hay pagos online.
+- Inicio de sesión, chat privado, finanzas persistentes, exportaciones y administración siguen pendientes de implementación.
 
 ## Stack
-- React + TypeScript + Vite
-- Supabase Auth, Postgres, Realtime y Storage
-- GitHub Pages para frontend estático
 
-## Decisiones de producto
-Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para el alcance aprobado: catálogo, carrito multi-lote, pedidos como solicitud sin pago online, inventario, finanzas, calculadoras, chat, notificaciones y panel administrativo.
+- React, TypeScript y Vite.
+- Supabase Postgres, Auth, Realtime y Storage.
+- GitHub Pages para frontend estático.
 
-## Desarrollo
+## Desarrollo local
+
 ```bash
 npm install
 npm run dev
 npm run build
 ```
 
-Copia `.env.example` a `.env.local` y configura únicamente la URL del proyecto Supabase y su clave publishable. Nunca incluyas una clave secreta o `service_role` en el frontend.
-
-## Antes de producción
-- Configurar Google OAuth y las URL de redirección.
-- Revisar RLS y permisos de administrador.
-- Confirmar políticas de privacidad, condiciones, devoluciones y logística.
-- Sustituir todos los datos e imágenes de ejemplo por contenido real validado.
-- Verificar la política de eliminación de imágenes del chat a las 72 horas.
-
-
-## Supabase setup
-
-The frontend reads these Vite variables at build time:
+Copia `.env.example` a `.env.local` y configura:
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-For local development, copy `.env.example` to `.env.local` and fill them with the Vinteg Supabase project's URL and publishable key. Never put a Supabase `service_role` key in frontend code or GitHub Pages.
+Nunca incluyas una clave `service_role` o una clave secreta en el frontend.
 
-The database migrations currently create:
-- Public catalogue lots and per-lot price tiers.
-- Guest order requests with server-side price calculation.
-- Private reseller inventory, individual garments, financial transactions and monthly goals.
-- Automatic inventory batch creation when an authenticated reseller's order becomes delivered.
-- Order status history and a public image bucket for lot photos.
+## Base de datos
 
-The four seeded catalogue entries are fictitious demo data (`is_demo = true`). Replace or deactivate them before using the catalogue for real sales.
+El proyecto Supabase `vinteg` contiene las tablas de catálogo, tarifas por lote, pedidos y líneas de pedido, además de tablas del espacio reseller. Los lotes semilla tienen `is_demo = true` y son datos ficticios. No deben utilizarse como oferta comercial.
+
+Se han retirado los permisos de ejecución pública de las funciones privilegiadas detectadas por el asesor de seguridad. El último análisis de seguridad devolvió cero avisos. El endpoint de pedido público permanece deshabilitado hasta sustituirlo por una función de servidor con validación y limitación de solicitudes.
 
 ## GitHub Pages
 
-The deployment workflow is ready, but GitHub Pages must first be enabled for this repository:
-1. Open Settings → Pages.
-2. Set the build and deployment source to GitHub Actions.
-3. Add repository Actions variables/secrets named `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the publishable key is designed for browser use; never use the service-role key).
-4. Re-run the “Deploy Vinteg to GitHub Pages” workflow.
+El workflow de despliegue está en `.github/workflows/deploy.yml`. Para activarlo, una persona adulta responsable debe:
 
-Until those settings are completed, the build can pass but the Pages deployment will return 404.
+1. Abrir **Settings → Pages** en el repositorio.
+2. Elegir **GitHub Actions** como fuente de despliegue.
+3. Añadir las variables de Actions `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+4. Ejecutar de nuevo **Deploy Vinteg to GitHub Pages**.
 
-## Current limitations
+El workflow compila correctamente, pero el despliegue devuelve 404 mientras Pages no esté habilitado en los ajustes del repositorio.
 
-- Authentication screens and Google provider configuration are not yet wired into the interface.
-- Admin lot/order management, chat attachments and the 72-hour chat-photo cleanup are still pending.
-- Guest order requests are stored, but guest order lookup and email notifications are not yet implemented.
-- Orders created while signed in can be linked to that account; guest orders cannot yet auto-create a private reseller inventory batch.
-- No online payments are enabled. Shipping is entered manually by the Vinteg administrator.
+## Alcance aprobado
+
+Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para las decisiones completas: catálogo, solicitudes sin pago, pedidos por llegar, inventario por lotes y prendas, finanzas, calculadoras, chat con inicio de sesión obligatorio y eliminación automática de imágenes del chat a las 72 horas.
+
+## Antes de usar con clientes
+
+Una persona adulta responsable debe revisar y gestionar las cuentas comerciales, condiciones de compra, privacidad, conservación de datos, envíos y devoluciones. Hay que sustituir todos los datos e imágenes de ejemplo y completar las pruebas de seguridad antes de aceptar pedidos reales.
