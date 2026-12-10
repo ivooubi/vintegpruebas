@@ -3,7 +3,7 @@ import { Boxes, CircleAlert, LoaderCircle, Package, Plus, Search, Truck, X } fro
 import { supabase } from "./lib/supabase";
 import type { User } from "@supabase/supabase-js";
 
-type View = "orders" | "inventory";
+type View = "orders" | "inventory" | "sales";
 type OrderLine = { id:string; lot_name_snapshot:string; sku_snapshot:string; quantity_kg:number; price_per_kg:number; line_total:number };
 type Order = { id:string; order_number:string; status:string; subtotal:number; shipping_cost:number|null; total:number; created_at:string; order_items:OrderLine[] };
 type Batch = { id:string; user_id:string; source_order_item_id:string|null; source_order_number:string|null; lot_name:string; total_kg:number; remaining_kg:number; total_cost:number; shipping_cost:number; allocation_method:"weight"|"manual"; created_at:string };
@@ -81,6 +81,9 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
   const filteredOrders=orders.filter(o=>(o.order_number+" "+o.status+" "+(o.order_items??[]).map(x=>x.lot_name_snapshot).join(" ")).toLowerCase().includes(search.toLowerCase()));
   const filteredBatches=batches.filter(b=>(b.lot_name+" "+(b.source_order_number??"")).toLowerCase().includes(search.toLowerCase()));
   const filteredItems=items.filter(i=>(i.name+" "+(i.category??"")+" "+(i.brand??"")+" "+itemStatus[i.status]).toLowerCase().includes(search.toLowerCase()));
+  const filteredSales=filteredItems.filter(i=>i.status==="sold");
+  const salesTotal=filteredSales.reduce((n,i)=>n+Number(i.sold_price??0),0);
+  const salesCost=filteredSales.reduce((n,i)=>n+Number(i.cost),0);
 
   const selectedBatch=batches.find(b=>b.id===batchId);
   const itemWeight=Number(weightKg);
@@ -133,15 +136,16 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
   };
 
   if(checking)return <section className="workspace-page"><div className="finance-empty"><LoaderCircle className="finance-spin" size={25}/><p>Comprobando sesión…</p></div></section>;
-  if(!user)return <section className="workspace-page"><div className="finance-empty"><Boxes size={28}/><h2>Pedidos e inventario privados</h2><p>Inicia sesión desde la sección Chat para consultar tus pedidos y guardar tus prendas.</p></div></section>;
+  if(!user)return <section className="workspace-page"><div className="finance-empty"><Boxes size={28}/><h2>Espacio privado</h2><p>Inicia sesión para consultar tus compras, inventario y ventas.</p></div></section>;
 
   return <section className="workspace-page oi-page">
-    <div className="workspace-page-head"><div><div className="eyebrow">ESPACIO RESELLER · PRIVADO</div><h1>{view==="orders"?"Pedidos":"Inventario"}<span>.</span></h1><p>{view==="orders"?"Consulta el estado de tus compras y los lotes que están por llegar.":"Controla tus lotes recibidos y desglosa las prendas individuales."}</p></div>
+    <div className="workspace-page-head"><div><div className="eyebrow">ESPACIO RESELLER · PRIVADO</div><h1>{view==="orders"?"Compras":view==="sales"?"Ventas":"Inventario"}<span>.</span></h1><p>{view==="orders"?"Consulta tus compras y los lotes que están por llegar.":view==="sales"?"Consulta las prendas vendidas y el margen que has generado.":"Controla tus lotes recibidos y las prendas que tienes disponibles."}</p></div>
       {view==="inventory"&&<button className="button button-dark" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/> Añadir prenda</button>}
     </div>
     <div className="workspace-tabs oi-tabs">
       <button className={view==="orders"?"selected":""} onClick={()=>{setView("orders");setSearch("");setError("");}}><Truck size={14}/> Pedidos</button>
       <button className={view==="inventory"?"selected":""} onClick={()=>{setView("inventory");setSearch("");setError("");}}><Boxes size={14}/> Inventario</button>
+      <button className={view==="sales"?"selected":""} onClick={()=>{setView("sales");setSearch("");setError("");}}><Package size={14}/> Ventas</button>
     </div>
     {error&&<div className="finance-alert" role="alert"><CircleAlert size={16}/>{error}</div>}
     {notice&&<div className="finance-notice" role="status">{notice}</div>}
@@ -155,6 +159,16 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
       <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Pedido</th><th>Fecha</th><th>Lotes</th><th>Total</th><th>Estado</th></tr></thead><tbody>
         {filteredOrders.map(order=><tr key={order.id}><td><strong>{order.order_number}</strong></td><td>{dateLabel(order.created_at)}</td><td>{(order.order_items??[]).map(line=><div key={line.id}>{line.lot_name_snapshot} · {Number(line.quantity_kg)} kg</div>)}</td><td>{money(Number(order.total??order.subtotal))}</td><td><span className="workspace-status">{orderStatus[order.status]??order.status}</span></td></tr>)}
       </tbody></table>{!filteredOrders.length&&<div className="oi-empty"><Package size={22}/><strong>{orders.length?"No hay pedidos que coincidan.":"Todavía no tienes pedidos."}</strong><p>Cuando se registre una compra con tu cuenta, aparecerá aquí. Al marcarla como entregada, el lote se incorporará al inventario.</p></div>}</div>
+    </>:view==="sales"?<>
+      <div className="workspace-stat-row oi-weight-stats">
+        <article><span>Prendas vendidas</span><strong>{filteredSales.length}</strong><small>Artículos registrados como vendidos</small></article>
+        <article><span>Ingresos por ventas</span><strong>{money(salesTotal)}</strong><small>Importe total cobrado registrado</small></article>
+        <article><span>Margen realizado</span><strong className={salesTotal-salesCost>=0?"oi-margin-positive":"finance-negative"}>{money(salesTotal-salesCost)}</strong><small>Ventas menos coste asignado</small></article>
+      </div>
+      <div className="workspace-toolbar"><label className="workspace-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar prendas vendidas"/></label><span>{loading?"Actualizando…":filteredSales.length+" ventas"}</span></div>
+      <section className="workspace-panel oi-section"><div className="workspace-panel-head"><div><h2>Historial de ventas</h2><p>Los ingresos y costes de estas ventas también se reflejan en Finanzas.</p></div></div>
+        {filteredSales.length?<div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Prenda</th><th>Fecha</th><th>Coste</th><th>Precio vendido</th><th>Margen</th><th>Lote</th></tr></thead><tbody>{filteredSales.map(item=><tr key={item.id}><td><strong>{item.name}</strong><small className="oi-muted">{[item.brand,item.size].filter(Boolean).join(" · ")||item.category||"Sin detalles"}</small></td><td>{dateLabel(item.sold_at??item.created_at)}</td><td>{money(Number(item.cost))}</td><td>{money(Number(item.sold_price??0))}</td><td><strong className={Number(item.sold_price??0)-Number(item.cost)>=0?"oi-margin-positive":"finance-negative"}>{money(Number(item.sold_price??0)-Number(item.cost))}</strong></td><td>{batches.find(b=>b.id===item.batch_id)?.lot_name??"Sin lote"}</td></tr>)}</tbody></table></div>:<div className="oi-empty"><ShoppingBag size={22}/><strong>Todavía no has registrado ventas.</strong><p>Cuando marques una prenda como vendida desde Inventario, aparecerá aquí con su ingreso y margen.</p><button className="button button-dark" onClick={()=>setView("inventory")}>Ir al inventario</button></div>}
+      </section>
     </>:<>
       <div className="workspace-stat-row oi-weight-stats">
         <article><span>Kilos recibidos</span><strong>{totalKg.toLocaleString("es-ES",{maximumFractionDigits:3})} kg</strong><small>{batches.length} lotes</small></article>
