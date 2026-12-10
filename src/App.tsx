@@ -104,6 +104,30 @@ function App() {
     return () => { cancelled = true; };
   }, []);
 
+  const submitOrder = async () => {
+    if (!supabase || !liveCatalog) {
+      setOrderError("El envío real estará disponible cuando se configure Supabase y haya lotes publicados.");
+      return;
+    }
+    setSubmittingOrder(true);
+    setOrderError("");
+    const { data, error } = await supabase.rpc("create_guest_order", {
+      p_customer_name: customerName,
+      p_customer_email: customerEmail,
+      p_customer_phone: customerPhone,
+      p_shipping_address: customerAddress,
+      p_items: cart.map(line => ({ lot_id: line.lot.id, kg: line.kg })),
+    });
+    setSubmittingOrder(false);
+    if (error) {
+      setOrderError(error.message || "No se pudo enviar la solicitud. Comprueba los datos e inténtalo de nuevo.");
+      return;
+    }
+    setSubmittedOrderNumber(String(data));
+    setOrderPreview(true);
+    setCart([]);
+  };
+
   const go = (section: Section) => { setActive(section); setMobileMenu(false); setCartOpen(false); };
   const filteredLots = useMemo(() => lots.filter(lot =>
     (category === "Todos" || lot.group === category) &&
