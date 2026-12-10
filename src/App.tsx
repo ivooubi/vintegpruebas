@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
-  Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp, Clock3,
+  Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp,
   LayoutDashboard, Menu, MessageCircle, Package, Plus, Search, Settings,
   ShoppingBag, Sparkles, Sun, Moon, Truck, X, SlidersHorizontal,
   List, Grid2X2, Minus, Trash2, ShoppingCart, CheckCircle2
