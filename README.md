@@ -76,7 +76,7 @@ Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para las decisiones comple
 
 ## Legal y privacidad
 
-Consulta docs/LEGAL_READINESS.md para el inventario de datos, el estado de privacidad/cookies y las tareas legales pendientes en España y la UE. Las páginas legales de la interfaz son borradores y contienen campos sin completar. La región primaria de Supabase es eu-west-1 (Irlanda, UE); esto no sustituye la revisión del DPA, subencargados, copias, registros ni transferencias internacionales.
+Consulta docs/LEGAL_READINESS.md para el inventario de datos, el estado de privacidad/cookies y las tareas legales pendientes en España y la UE. Las páginas legales de la interfaz son borradores y contienen campos sin completar. La región primaria de Supabase es eu-west-1 (Irlanda, UE), pero algunos datos operativos/soporte pueden tratarse fuera de región, incluidas transferencias a Singapur y EE. UU. descritas por Supabase. Revisar DPA, subencargados y garantías internacionales.
 
 ## Antes de usar con clientes
 

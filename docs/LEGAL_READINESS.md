@@ -12,7 +12,7 @@
 - No se han encontrado integraciones de analítica, píxeles de publicidad ni herramientas de seguimiento en el código revisado.
 - No hay usuarios registrados ni filas de pedidos, conversaciones, mensajes, finanzas o inventario en el proyecto al hacer esta revisión.
 - Las solicitudes reales, pagos, registro y chat están desactivados temporalmente.
-- La región primaria de Supabase no permite concluir dónde se procesan copias, logs, soporte o datos de subencargados. Revisar el DPA y la lista vigente de subencargados.
+- La región primaria de Supabase no significa que todo el tratamiento permanezca en Irlanda/UE. La FAQ vigente describe tratamiento fuera de región para datos de cuenta/facturación, soporte, telemetría/metadatos y parte de la entrega de contenido; señala transferencias a Singapur y Estados Unidos bajo Cláusulas Contractuales Tipo. Revisar el DPA aplicable, la evaluación de transferencias y la lista de subencargados: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq y https://supabase.com/legal/customer-resources/data-processing-addendum.
 
 ## 2. Inventario preliminar de tratamientos (RGPD)
 
@@ -39,7 +39,7 @@ Este inventario debe convertirse en el Registro de Actividades de Tratamiento (R
 - [ ] Habilitar un correo/canal real para derechos: acceso, rectificación, supresión, oposición, limitación, portabilidad y retirada de consentimiento.
 - [ ] Aprobar plazos concretos de conservación y borrado para cuentas, mensajes, solicitudes, facturas, inventario, logs y copias.
 - [ ] Definir proceso de borrado/exportación de cuenta, sin eliminar documentos que deban conservarse legalmente.
-- [ ] Firmar/revisar DPA con Supabase y cualquier proveedor que trate datos por cuenta del titular; revisar subencargados y transferencias internacionales.
+- [ ] Firmar/revisar DPA con Supabase y cualquier proveedor que trate datos por cuenta del titular; revisar subencargados y transferencias internacionales, incluidas las transferencias a Singapur/EE. UU. descritas por Supabase y las Cláusulas Contractuales Tipo/medidas suplementarias que correspondan.
 - [ ] Revisar Google OAuth antes de activarlo; documentar datos comunicados a Google y proveedor de identidad.
 - [ ] Preparar procedimiento de brechas: detección, registro, evaluación de riesgo y notificación a AEPD cuando proceda (art. 33 RGPD: 72 horas desde que el responsable tenga constancia, salvo excepción).
 - [ ] Revisar RLS, permisos de Storage, cuentas de personal, MFA, backups, logs, exportación y borrado.
