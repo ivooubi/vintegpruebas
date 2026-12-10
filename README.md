@@ -28,6 +28,8 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 
 ## Verificación del frontend
 
+La PR de esta fase verifica también la nueva sección conectada de pedidos e inventario.
+
 La comprobación automatizada ejecuta `npm run build`, que realiza el chequeo de TypeScript y genera la versión de producción con Vite. Se ejecuta al abrir o actualizar una PR contra `main`, no en cada push, para evitar avisos repetidos por cada commit. El despliegue de Pages es manual hasta completar su configuración.
 
 ## Desarrollo local
