@@ -3,6 +3,7 @@ import { supabase } from "./lib/supabase";
 import WorkspacePage from "./WorkspacePages";
 import ChatPage from "./ChatPage";
 import FinancePage from "./FinancePage";
+import OrdersInventoryPage from "./OrdersInventoryPage";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
   Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp,
@@ -175,8 +176,10 @@ function App() {
             </>
           ) : active==="Finanzas" ? (
             <FinancePage/>
-          ) : active==="Pedidos" || active==="Inventario" || active==="Calculadoras" ? (
-            <WorkspacePage page={active}/>
+          ) : active==="Pedidos" || active==="Inventario" ? (
+            <OrdersInventoryPage initialView={active==="Pedidos"?"orders":"inventory"}/>
+          ) : active==="Calculadoras" ? (
+            <WorkspacePage page="Calculadoras"/>
           ) : active==="Chat" ? (
             <ChatPage/>
           ) : (
