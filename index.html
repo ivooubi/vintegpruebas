@@ -6,9 +6,20 @@
     <meta name="theme-color" content="#f7f5ef" />
     <meta name="description" content="Vinteg: proveedor de ropa vintage al kilo y herramientas para resellers." />
     <title>Vinteg — Vintage al kilo</title>
+    <style>
+      html, body { margin: 0; min-height: 100%; background: #f7f5ef; }
+      #root { min-height: 100vh; }
+      .boot-message { max-width: 620px; margin: 12vh auto; padding: 24px; color: #20201d; font: 15px/1.6 Arial, sans-serif; }
+      .boot-message strong { display: block; margin-bottom: 10px; font-size: 24px; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot-message">
+        <strong>Vinteg está iniciando…</strong>
+        Si este mensaje no desaparece, la aplicación no ha podido cargar sus archivos.
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
