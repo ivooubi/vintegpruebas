@@ -99,7 +99,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
   const saveItem=async(item:Item)=>{
     if(!supabase||!user)return;
     const sale=editStatus==="sold"?Number(soldPrice):null;
-    if(editStatus==="sold"&&(!soldPrice.trim()||!Number.isFinite(sale)||sale!<0)){setError("Introduce un precio de venta válido.");return;}
+    if(editStatus==="sold"&&(!soldPrice.trim()||!Number.isFinite(sale)||sale!<=0)){setError("Introduce un precio de venta mayor que cero.");return;}
     setSaving(true);setError("");setNotice("");
     const {error:updateError}=await supabase.from("inventory_items").update({
       status:editStatus,sold_price:sale,sold_at:editStatus==="sold"?(item.sold_at??new Date().toISOString()):null
