@@ -71,7 +71,6 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
   const incomingOrders=useMemo(()=>orders.filter(o=>!["delivered","rejected","cancelled"].includes(o.status)),[orders]);
   const incomingKg=incomingOrders.reduce((sum,o)=>sum+(o.order_items??[]).reduce((n,line)=>n+Number(line.quantity_kg),0),0);
   const totalKg=batches.reduce((n,b)=>n+Number(b.total_kg),0);
-  const availableItems=items.filter(i=>i.status==="available").length;
   const filteredOrders=orders.filter(o=>(o.order_number+" "+o.status+" "+(o.order_items??[]).map(x=>x.lot_name_snapshot).join(" ")).toLowerCase().includes(search.toLowerCase()));
   const filteredBatches=batches.filter(b=>(b.lot_name+" "+(b.source_order_number??"")).toLowerCase().includes(search.toLowerCase()));
   const filteredItems=items.filter(i=>(i.name+" "+(i.category??"")+" "+(i.brand??"")+" "+itemStatus[i.status]).toLowerCase().includes(search.toLowerCase()));
