@@ -13,7 +13,9 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - Chat privado conectado a Supabase: acceso obligatorio con email/contraseña o Google, conversación guardada por cuenta, historial y mensajes en tiempo real.
 - El proveedor Google debe activarse en Supabase Auth y configurarse su URL de retorno antes de usar ese método.
 - El chat está limitado a texto por ahora. Las imágenes y archivos no se habilitarán hasta tener operativo y probado el borrado automático a las 72 horas.
-- Finanzas persistentes, exportaciones y panel de administración siguen pendientes de implementación.
+- Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV.
+- Los movimientos financieros y objetivos están protegidos por RLS para que cada cuenta autenticada solo gestione sus propios registros.
+- Exportación Excel/PDF, edición de movimientos, integración de pedidos e inventario con finanzas y panel de administración siguen pendientes.
 
 ## Stack
 
@@ -40,7 +42,7 @@ Nunca incluyas una clave `service_role` o una clave secreta en el frontend.
 
 El proyecto Supabase `vinteg` contiene las tablas de catálogo, tarifas por lote, pedidos y líneas de pedido, además de tablas del espacio reseller. Los lotes semilla tienen `is_demo = true` y son datos ficticios. No deben utilizarse como oferta comercial.
 
-Se han retirado los permisos de ejecución pública de las funciones privilegiadas detectadas por el asesor de seguridad. El último análisis de seguridad devolvió cero avisos. El endpoint de pedido público permanece deshabilitado hasta sustituirlo por una función de servidor con validación y limitación de solicitudes.
+Se han retirado los permisos de ejecución pública de las funciones privilegiadas detectadas por el asesor de seguridad. También se han retirado los privilegios de `anon` sobre las tablas financieras. La comprobación de permisos confirmó que `anon` no puede leer ni insertar movimientos y que `authenticated` conserva los permisos necesarios. El último análisis de seguridad devolvió cero avisos. El endpoint de pedido público permanece deshabilitado hasta sustituirlo por una función de servidor con validación y limitación de solicitudes.
 
 ## GitHub Pages
 
