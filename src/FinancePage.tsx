@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowDownToLine, CircleAlert, LoaderCircle, Plus, Trash2, Wallet } from "lucide-react";
+import { ArrowDownToLine, CircleAlert, LoaderCircle, Pencil, Plus, Trash2, Wallet, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import type { User } from "@supabase/supabase-js";
 
@@ -36,6 +36,7 @@ export default function FinancePage() {
   const [category,setCategory] = useState("Venta de prendas");
   const [description,setDescription] = useState("");
   const [amount,setAmount] = useState("");
+  const [editingId,setEditingId] = useState<string|null>(null);
   const [paymentStatus,setPaymentStatus] = useState<"paid"|"pending">("paid");
   const [date,setDate] = useState(isoToday());
   const [targetSales,setTargetSales] = useState("1000");
@@ -115,13 +116,14 @@ export default function FinancePage() {
     const value=Number(amount);
     if(!Number.isFinite(value)||value<=0){setError("Introduce un importe mayor que cero.");return;}
     setSaving(true);setError("");setNotice("");
-    const {data,error:insertError}=await supabase.from("financial_transactions")
-      .insert({user_id:user.id,type:kind,category,description:description.trim()||null,amount:value,payment_status:paymentStatus,occurred_on:date})
-      .select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at").single();
+    const payload={user_id:user.id,type:kind,category,description:description.trim()||null,amount:value,payment_status:paymentStatus,occurred_on:date};
+    const result=editingId
+      ? await supabase.from("financial_transactions").update(payload).eq("id",editingId).eq("user_id",user.id).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at").single()
+      : await supabase.from("financial_transactions").insert(payload).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at").single();
     setSaving(false);
-    if(insertError){setError("No se pudo guardar el movimiento. "+insertError.message);return;}
-    setRows(current=>[data as Transaction,...current].sort((a,b)=>b.occurred_on.localeCompare(a.occurred_on)));
-    setAmount("");setDescription("");setNotice("Movimiento guardado.");
+    if(result.error||!result.data){setError("No se pudo guardar el movimiento. "+(result.error?.message??""));return;}
+    setRows(current=>[result.data as Transaction,...current.filter(r=>r.id!==result.data.id)].sort((a,b)=>b.occurred_on.localeCompare(a.occurred_on)));
+    setAmount("");setDescription("");setEditingId(null);setNotice(editingId?"Movimiento actualizado.":"Movimiento guardado.");
   };
 
   const removeTransaction=async(id:string)=>{
@@ -129,7 +131,7 @@ export default function FinancePage() {
     setError("");setNotice("");
     const {error:deleteError}=await supabase.from("financial_transactions").delete().eq("id",id).eq("user_id",user.id);
     if(deleteError){setError("No se pudo eliminar el movimiento.");return;}
-    setRows(current=>current.filter(r=>r.id!==id));setNotice("Movimiento eliminado.");
+    setRows(current=>current.filter(r=>r.id!==id));if(editingId===id)setEditingId(null);setNotice("Movimiento eliminado.");
   };
 
   const saveGoal=async(e:FormEvent)=>{
@@ -144,6 +146,8 @@ export default function FinancePage() {
     if(goalError){setError("No se pudo guardar el objetivo mensual.");return;}
     setNotice("Objetivos actualizados.");
   };
+
+  const startEditing=(r:Transaction)=>{setEditingId(r.id);setKind(r.type);setCategory(r.category);setDescription(r.description??"");setAmount(String(r.amount));setPaymentStatus(r.payment_status==="void"?"paid":r.payment_status);setDate(r.occurred_on);setError("");setNotice("");};
 
   const exportCsv=()=>{
     const lines=[
@@ -177,11 +181,11 @@ export default function FinancePage() {
           <div className="chart-legend"><span><i/> Ingresos</span><span><i/> Gastos</span></div>
         </section>
         <section className="workspace-panel"><div className="workspace-panel-head"><div><h2>Movimientos</h2><p>Los registros se guardan en tu cuenta.</p></div></div>
-          {loading?<div className="finance-empty"><LoaderCircle className="finance-spin" size={22}/></div>:filteredRows.length===0?<div className="finance-empty"><Wallet size={24}/><strong>Aún no hay movimientos</strong><p>Añade un ingreso o un gasto para empezar a ver tus resultados.</p></div>:<div className="finance-table-wrap"><table className="workspace-table finance-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Estado</th><th>Importe</th><th></th></tr></thead><tbody>{filteredRows.map(r=><tr key={r.id}><td>{new Date(r.occurred_on+"T12:00:00").toLocaleDateString("es-ES")}</td><td><strong>{r.description||r.category}</strong><small className="finance-category">{r.category}</small></td><td><span className={"finance-status "+r.payment_status}>{r.payment_status==="paid"?(r.type==="income"?"Cobrado":"Pagado"):r.payment_status==="pending"?"Pendiente":"Anulado"}</span></td><td className={r.type==="income"?"finance-income":"finance-expense"}>{r.type==="income"?"+":"−"}{currency(Number(r.amount))}</td><td><button className="finance-delete" title="Eliminar movimiento" aria-label="Eliminar movimiento" onClick={()=>void removeTransaction(r.id)}><Trash2 size={15}/></button></td></tr>)}</tbody></table></div>}
+          {loading?<div className="finance-empty"><LoaderCircle className="finance-spin" size={22}/></div>:filteredRows.length===0?<div className="finance-empty"><Wallet size={24}/><strong>Aún no hay movimientos</strong><p>Añade un ingreso o un gasto para empezar a ver tus resultados.</p></div>:<div className="finance-table-wrap"><table className="workspace-table finance-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Estado</th><th>Importe</th><th></th></tr></thead><tbody>{filteredRows.map(r=><tr key={r.id}><td>{new Date(r.occurred_on+"T12:00:00").toLocaleDateString("es-ES")}</td><td><strong>{r.description||r.category}</strong><small className="finance-category">{r.category}</small></td><td><span className={"finance-status "+r.payment_status}>{r.payment_status==="paid"?(r.type==="income"?"Cobrado":"Pagado"):r.payment_status==="pending"?"Pendiente":"Anulado"}</span></td><td className={r.type==="income"?"finance-income":"finance-expense"}>{r.type==="income"?"+":"−"}{currency(Number(r.amount))}</td><td><div className="finance-row-actions"><button className="finance-delete" title="Editar movimiento" aria-label="Editar movimiento" onClick={()=>startEditing(r)}><Pencil size={14}/></button><button className="finance-delete" title="Eliminar movimiento" aria-label="Eliminar movimiento" onClick={()=>void removeTransaction(r.id)}><Trash2 size={15}/></button></div></td></tr>)}</tbody></table></div>}
         </section>
       </div>
       <div className="finance-side">
-        <section className="workspace-panel"><div className="workspace-panel-head"><div><h2>Nuevo movimiento</h2><p>Registra ingresos y gastos manualmente.</p></div><span className="finance-add-icon"><Plus size={16}/></span></div>
+        <section className="workspace-panel"><div className="workspace-panel-head"><div><h2>{editingId?"Editar movimiento":"Nuevo movimiento"}</h2><p>Registra ingresos y gastos manualmente.</p></div><span className="finance-add-icon"><Plus size={16}/></span></div>
           <form className="finance-form" onSubmit={saveTransaction}>
             <label>Tipo<select value={kind} onChange={e=>{const next=e.target.value as "income"|"expense";setKind(next);setCategory(next==="income"?"Venta de prendas":"Compra de mercancía");}}><option value="income">Ingreso</option><option value="expense">Gasto</option></select></label>
             <label>Categoría<select value={category} onChange={e=>setCategory(e.target.value)}>{(kind==="income"?["Venta de prendas","Venta de lotes","Envío cobrado","Otros ingresos"]:["Compra de mercancía","Envíos","Packaging","Comisiones","Otros gastos"]).map(x=><option key={x}>{x}</option>)}</select></label>
@@ -189,7 +193,7 @@ export default function FinancePage() {
             <label>Importe (€)<input type="number" min="0.01" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0,00"/></label>
             <label>Fecha<input type="date" required value={date} onChange={e=>setDate(e.target.value)}/></label>
             <label>Estado<select value={paymentStatus} onChange={e=>setPaymentStatus(e.target.value as "paid"|"pending")}><option value="paid">{kind==="income"?"Cobrado":"Pagado"}</option><option value="pending">{kind==="income"?"Pendiente de cobro":"Pendiente de pago"}</option></select></label>
-            <button className="button button-dark finance-save" disabled={saving}>{saving?<LoaderCircle className="finance-spin" size={16}/>:<Plus size={16}/>} Guardar movimiento</button>
+            <button className="button button-dark finance-save" disabled={saving}>{saving?<LoaderCircle className="finance-spin" size={16}/>:<Plus size={16}/>} {editingId?"Guardar cambios":"Guardar movimiento"}</button>{editingId&&<button type="button" className="button finance-cancel" onClick={()=>{setEditingId(null);setAmount("");setDescription("");}}>Cancelar edición <X size={14}/></button>}
           </form>
         </section>
         <section className="workspace-panel"><div className="workspace-panel-head"><div><h2>Objetivos mensuales</h2><p>Define metas de ventas y beneficio.</p></div></div>
