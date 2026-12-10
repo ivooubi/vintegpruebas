@@ -38,6 +38,8 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
   const [editingBatchId,setEditingBatchId]=useState<string|null>(null);
   const [editBatchCost,setEditBatchCost]=useState("");
   const [editBatchShipping,setEditBatchShipping]=useState("");
+  const [editBatchTotalKg,setEditBatchTotalKg]=useState("");
+  const [editWeightKg,setEditWeightKg]=useState("");
   const [editingId,setEditingId]=useState<string|null>(null);
   const [editStatus,setEditStatus]=useState<Item["status"]>("available");
   const [soldPrice,setSoldPrice]=useState("");
@@ -102,27 +104,29 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
     setNotice("Prenda añadida al inventario.");await loadData(user.id);
   };
 
-  const startEdit=(item:Item)=>{setEditingId(item.id);setEditStatus(item.status);setSoldPrice(item.sold_price===null?"":String(item.sold_price));};
+  const startEdit=(item:Item)=>{setEditingId(item.id);setEditStatus(item.status);setSoldPrice(item.sold_price===null?"":String(item.sold_price));setEditWeightKg(item.weight_kg===null?"":String(item.weight_kg));};
   const saveItem=async(item:Item)=>{
     if(!supabase||!user)return;
     const sale=editStatus==="sold"?Number(soldPrice):null;
+    const weight=editWeightKg.trim()===""?null:Number(editWeightKg);
+    if(item.batch_id&&(!weight||!Number.isFinite(weight)||weight<=0)){setError("Las prendas asociadas a un lote necesitan un peso válido.");return;}
     if(editStatus==="sold"&&(!soldPrice.trim()||!Number.isFinite(sale)||sale!<=0)){setError("Introduce un precio de venta mayor que cero.");return;}
     setSaving(true);setError("");setNotice("");
     const {error:updateError}=await supabase.from("inventory_items").update({
-      status:editStatus,sold_price:sale,sold_at:editStatus==="sold"?(item.sold_at??new Date().toISOString()):null
+      status:editStatus,sold_price:sale,sold_at:editStatus==="sold"?(item.sold_at??new Date().toISOString()):null,weight_kg:weight
     }).eq("id",item.id).eq("user_id",user.id);
     setSaving(false);
     if(updateError){setError("No se pudo actualizar la prenda. "+updateError.message);return;}
     setEditingId(null);setNotice("Estado de la prenda actualizado.");await loadData(user.id);
   };
 
-  const startBatchEdit=(batch:Batch)=>{setEditingBatchId(batch.id);setEditBatchCost(String(batch.total_cost));setEditBatchShipping(String(batch.shipping_cost));};
+  const startBatchEdit=(batch:Batch)=>{setEditingBatchId(batch.id);setEditBatchCost(String(batch.total_cost));setEditBatchShipping(String(batch.shipping_cost));setEditBatchTotalKg(String(batch.total_kg));};
   const saveBatch=async(batch:Batch)=>{
     if(!supabase||!user)return;
-    const purchase=Number(editBatchCost),shipping=Number(editBatchShipping);
-    if(!Number.isFinite(purchase)||purchase<0||!Number.isFinite(shipping)||shipping<0){setError("El coste de compra y el envío no pueden ser negativos.");return;}
+    const purchase=Number(editBatchCost),shipping=Number(editBatchShipping),kg=Number(editBatchTotalKg);
+    if(!Number.isFinite(purchase)||purchase<0||!Number.isFinite(shipping)||shipping<0||!Number.isFinite(kg)||kg<=0){setError("Revisa los kilos recibidos, el coste de compra y el envío.");return;}
     setSaving(true);setError("");setNotice("");
-    const {error:updateError}=await supabase.from("inventory_batches").update({total_cost:purchase,shipping_cost:shipping}).eq("id",batch.id).eq("user_id",user.id);
+    const {error:updateError}=await supabase.from("inventory_batches").update({total_kg:kg,total_cost:purchase,shipping_cost:shipping}).eq("id",batch.id).eq("user_id",user.id);
     setSaving(false);
     if(updateError){setError("No se pudieron actualizar los costes del lote. "+updateError.message);return;}
     setEditingBatchId(null);setNotice("Costes del lote actualizados. Los costes por prenda se han recalculado.");await loadData(user.id);
@@ -190,7 +194,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
           <td><strong>{item.name}</strong><small className="oi-muted">{item.category??"Sin categoría"} · {item.condition??"Estado sin indicar"}</small></td>
           <td>{[item.brand,item.size].filter(Boolean).join(" / ")||"—"}</td>
           <td>{batches.find(b=>b.id===item.batch_id)?.lot_name??"Sin lote"}</td>
-          <td>{item.weight_kg===null?"—":Number(item.weight_kg).toLocaleString("es-ES",{maximumFractionDigits:3})+" kg"}</td>
+          <td>{editingId===item.id?<input className="oi-inline-number" type="number" min="0.001" step="0.001" value={editWeightKg} onChange={e=>setEditWeightKg(e.target.value)} placeholder="kg"/>:item.weight_kg===null?"—":Number(item.weight_kg).toLocaleString("es-ES",{maximumFractionDigits:3})+" kg"}</td>
           <td>{money(Number(item.cost))}</td>
           <td>{item.status==="sold"?money(Number(item.sold_price)):item.asking_price===null?"—":money(Number(item.asking_price))}</td>
           <td>{item.status==="sold"?<strong className={Number(item.sold_price)-Number(item.cost)>=0?"oi-margin-positive":"finance-negative"}>{money(Number(item.sold_price)-Number(item.cost))}</strong>:"—"}</td>
