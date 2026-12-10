@@ -130,3 +130,8 @@ button{cursor:pointer}
 .finance-spin{animation:chatspin 1s linear infinite}
 @media(max-width:980px){.finance-layout{grid-template-columns:1fr}.finance-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.finance-toolbar{align-items:flex-start;flex-direction:column}.finance-toolbar>span{padding:0}.finance-side{grid-template-columns:1fr}.finance-chart{gap:5px;height:160px}.finance-chart-bars{gap:3px}.finance-chart-bars i{width:28%}.finance-page .finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-page .workspace-page-head{align-items:flex-start}.finance-page .workspace-page-head .button{font-size:10px;white-space:nowrap}.finance-table{font-size:10px}}
+
+
+.finance-row-actions{display:flex;align-items:center;gap:5px}
+.finance-cancel{width:100%;justify-content:center;background:transparent;border:1px solid var(--line);color:var(--text)}
+.finance-row-actions .finance-delete{width:28px;height:28px}
