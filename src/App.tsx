@@ -175,7 +175,7 @@ function App() {
           {active==="Catálogo" ? (
             <>
               <section className="catalog-intro"><div><div className="eyebrow">STOCK PARA TU NEGOCIO</div><h1>Catálogo<span>.</span></h1><p>Explora los lotes disponibles y prepara tu solicitud de compra.</p></div><button className="button button-dark" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Carrito ({cart.length})</button></section>
-              <div className="sample-banner"><Sparkles size={16}/><span>Catálogo de demostración: nombres, fotos, precios y existencias son ficticios y se podrán editar más adelante.</span></div>
+              <div className="sample-banner"><Sparkles size={16}/><span>{liveCatalog ? "Catálogo conectado: los lotes y tarifas proceden de Supabase." : (catalogMessage || "Catálogo de demostración: nombres, fotos, precios y existencias son ficticios.")}</span></div>
               <section className="catalog-toolbar">
                 <div className="category-pills">{["Todos","Mixto","Deportivo","Denim","Outdoor"].map(c=><button key={c} className={category===c?"filter-pill selected":"filter-pill"} onClick={()=>setCategory(c)}>{c}</button>)}</div>
                 <div className="view-actions"><button className="filter-toggle" onClick={()=>setMobileFilter(!mobileFilter)}><SlidersHorizontal size={16}/> Filtros</button><button className={view==="grid"?"view-button active":"view-button"} aria-label="Vista de cuadrícula" onClick={()=>setView("grid")}><Grid2X2 size={17}/></button><button className={view==="list"?"view-button active":"view-button"} aria-label="Vista de lista" onClick={()=>setView("list")}><List size={17}/></button></div>
