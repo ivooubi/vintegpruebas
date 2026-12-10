@@ -82,7 +82,7 @@ export default function FinancePage() {
     setLoading(false);
   };
 
-  useEffect(()=>{if(user)void loadData(user.id);else{setRows([]);setGoal(null);}},[user?.id,rangeStart,goalMonth]);
+  useEffect(()=>{if(user)void loadData(user.id);else{setRows([]);}},[user?.id,goalMonth]);
 
   const filteredRows=useMemo(()=>rangeStart?rows.filter(r=>r.occurred_on>=rangeStart):rows,[rows,rangeStart]);
   const totals=useMemo(()=>{
