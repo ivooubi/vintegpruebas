@@ -10,7 +10,7 @@ type InventoryItem = { id:string; name:string; status:"available"|"reserved"|"so
 type Batch = { id:string; total_kg:number; remaining_kg:number };
 type Order = { id:string; status:string; created_at:string };
 const money=(value:number)=>value.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
-const monthStart=(date:Date)=>new Date(date.getFullYear(),date.getMonth(),1).toISOString().slice(0,10);
+const monthStart=(date:Date)=>date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-01";
 const monthKey=(date:Date)=>date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
 
 export default function DashboardPage({onNavigate}:Props) {
