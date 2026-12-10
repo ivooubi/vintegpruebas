@@ -37,7 +37,7 @@ export default function FinancePage() {
   const [description,setDescription] = useState("");
   const [amount,setAmount] = useState("");
   const [editingId,setEditingId] = useState<string|null>(null);
-  const [paymentStatus,setPaymentStatus] = useState<"paid"|"pending">("paid");
+  const [paymentStatus,setPaymentStatus] = useState<"paid"|"pending"|"void">("paid");
   const [date,setDate] = useState(isoToday());
   const [targetSales,setTargetSales] = useState("1000");
   const [targetProfit,setTargetProfit] = useState("300");
@@ -83,7 +83,7 @@ export default function FinancePage() {
     setLoading(false);
   };
 
-  useEffect(()=>{if(user)void loadData(user.id);else{setRows([]);}},[user?.id,goalMonth]);
+  useEffect(()=>{if(user)void loadData(user.id);else{setRows([]);setEditingId(null);}},[user?.id,goalMonth]);
 
   const filteredRows=useMemo(()=>rangeStart?rows.filter(r=>r.occurred_on>=rangeStart):rows,[rows,rangeStart]);
   const totals=useMemo(()=>{
@@ -122,7 +122,8 @@ export default function FinancePage() {
       : await supabase.from("financial_transactions").insert(payload).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at").single();
     setSaving(false);
     if(result.error||!result.data){setError("No se pudo guardar el movimiento. "+(result.error?.message??""));return;}
-    setRows(current=>[result.data as Transaction,...current.filter(r=>r.id!==result.data.id)].sort((a,b)=>b.occurred_on.localeCompare(a.occurred_on)));
+    const saved=result.data as Transaction;
+    setRows(current=>[saved,...current.filter(r=>r.id!==saved.id)].sort((a,b)=>b.occurred_on.localeCompare(a.occurred_on)));
     setAmount("");setDescription("");setEditingId(null);setNotice(editingId?"Movimiento actualizado.":"Movimiento guardado.");
   };
 
@@ -147,7 +148,7 @@ export default function FinancePage() {
     setNotice("Objetivos actualizados.");
   };
 
-  const startEditing=(r:Transaction)=>{setEditingId(r.id);setKind(r.type);setCategory(r.category);setDescription(r.description??"");setAmount(String(r.amount));setPaymentStatus(r.payment_status==="void"?"paid":r.payment_status);setDate(r.occurred_on);setError("");setNotice("");};
+  const startEditing=(r:Transaction)=>{setEditingId(r.id);setKind(r.type);setCategory(r.category);setDescription(r.description??"");setAmount(String(r.amount));setPaymentStatus(r.payment_status);setDate(r.occurred_on);setError("");setNotice("");};
 
   const exportCsv=()=>{
     const lines=[
@@ -192,7 +193,7 @@ export default function FinancePage() {
             <label>Descripción<input value={description} onChange={e=>setDescription(e.target.value)} maxLength={120} placeholder="Ej. Venta de sudadera"/></label>
             <label>Importe (€)<input type="number" min="0.01" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0,00"/></label>
             <label>Fecha<input type="date" required value={date} onChange={e=>setDate(e.target.value)}/></label>
-            <label>Estado<select value={paymentStatus} onChange={e=>setPaymentStatus(e.target.value as "paid"|"pending")}><option value="paid">{kind==="income"?"Cobrado":"Pagado"}</option><option value="pending">{kind==="income"?"Pendiente de cobro":"Pendiente de pago"}</option></select></label>
+            <label>Estado<select value={paymentStatus} onChange={e=>setPaymentStatus(e.target.value as "paid"|"pending"|"void")}><option value="paid">{kind==="income"?"Cobrado":"Pagado"}</option><option value="pending">{kind==="income"?"Pendiente de cobro":"Pendiente de pago"}</option>{editingId&&<option value="void">Anulado</option>}</select></label>
             <button className="button button-dark finance-save" disabled={saving}>{saving?<LoaderCircle className="finance-spin" size={16}/>:<Plus size={16}/>} {editingId?"Guardar cambios":"Guardar movimiento"}</button>{editingId&&<button type="button" className="button finance-cancel" onClick={()=>{setEditingId(null);setAmount("");setDescription("");}}>Cancelar edición <X size={14}/></button>}
           </form>
         </section>
