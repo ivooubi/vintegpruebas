@@ -17,9 +17,9 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - No se cargan Google Fonts ni imágenes remotas de Unsplash en el catálogo demo. Las imágenes de muestra son locales; las imágenes reales de catálogo usan el bucket público lot-images de Supabase y no deben contener datos personales.
 - No se ha añadido un banner de cookies porque el código revisado no incorpora analítica ni publicidad; Supabase Auth utiliza localStorage para persistir la sesión solicitada. Se requiere auditoría de navegador antes de publicar y CMP previo si se incorporan tecnologías no necesarias.
 - No hay pagos online.
-- Chat privado conectado a Supabase: acceso obligatorio con email/contraseña o Google, conversación guardada por cuenta, historial y mensajes en tiempo real.
-- El proveedor Google debe activarse en Supabase Auth y configurarse su URL de retorno antes de usar ese método.
-- El chat está limitado a texto por ahora. Las imágenes y archivos no se habilitarán hasta tener operativo y probado el borrado automático a las 72 horas.
+- El código del chat privado y la autenticación están preparados, pero el registro y el chat se encuentran temporalmente bloqueados por revisión legal. No hay cuentas ni mensajes almacenados.
+- Google OAuth no debe activarse hasta completar la revisión de privacidad, configurar el proveedor y documentar sus tratamientos.
+- No se habilitarán imágenes ni archivos en el chat hasta tener operativo y probado el borrado automático y la política de conservación.
 - Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV.
 - Los movimientos financieros y objetivos están protegidos por RLS para que cada cuenta autenticada solo gestione sus propios registros.
 - Las prendas marcadas como vendidas generan automáticamente un ingreso en Finanzas, vinculado a la prenda y sin duplicados. Si se revierte la venta, el movimiento vinculado pasa a anulado; al volver a vender, se actualiza el mismo registro.
@@ -72,7 +72,7 @@ La comprobación de TypeScript y Vite terminó correctamente en la PR #3, que ve
 
 ## Alcance aprobado
 
-Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para las decisiones completas: catálogo, solicitudes sin pago, pedidos por llegar, inventario por lotes y prendas, finanzas, calculadoras, chat con inicio de sesión obligatorio y eliminación automática de imágenes del chat a las 72 horas (todavía pendiente de activar; el chat actual solo admite texto).
+Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para las decisiones completas: catálogo, solicitudes sin pago, pedidos por llegar, inventario por lotes y prendas, finanzas, calculadoras, chat previsto para usuarios profesionales adultos (temporalmente desactivado por revisión legal).
 
 ## Legal y privacidad
 
