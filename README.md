@@ -81,3 +81,15 @@ Consulta docs/LEGAL_READINESS.md para el inventario de datos, el estado de priva
 ## Antes de usar con clientes
 
 Una persona adulta responsable debe revisar y gestionar las cuentas comerciales, condiciones de compra, privacidad, conservación de datos, envíos y devoluciones. Hay que sustituir todos los datos e imágenes de ejemplo y completar las pruebas de seguridad antes de aceptar pedidos reales.
+
+
+## Inventario por peso y coste real (integrado en Supabase)
+- Cada prenda asociada a un lote debe registrar su peso en kg.
+- La base de datos bloquea pesos no válidos y evita que la suma de prendas supere los kilos recibidos del lote, también ante actualizaciones concurrentes.
+- Los kilos sin desglosar se recalculan automáticamente como kilos recibidos menos peso de prendas asignadas.
+- Cada lote guarda el coste de compra y el envío manual. El coste de adquisición de cada prenda se calcula por peso, incluyendo la parte proporcional del envío.
+- Corregir kilos, compra o envío de un lote recalcula el peso disponible y los costes unitarios.
+- Al marcar una prenda como vendida, Finanzas registra ingreso y coste de mercancía vendida vinculados a la prenda. El margen por prenda es el precio cobrado menos el coste asignado.
+- El coste de mercancía vendida se reconoce en la fecha de venta para calcular margen/beneficio; no representa un nuevo pago de caja en esa fecha. No registrar además ese mismo coste como gasto manual o se duplicará el cálculo.
+- La migración remota está versionada en Supabase como `20261210210651_add_weight_based_inventory_cost_allocation` y se conserva en `supabase/migrations/`.
+- La comprobación end-to-end con una cuenta autenticada sigue pendiente: el proyecto no tiene usuarios ni datos de inventario. No se crearon cuentas o datos de prueba.
