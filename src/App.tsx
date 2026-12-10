@@ -4,6 +4,7 @@ import WorkspacePage from "./WorkspacePages";
 import ChatPage from "./ChatPage";
 import FinancePage from "./FinancePage";
 import OrdersInventoryPage from "./OrdersInventoryPage";
+import LegalPage, { type LegalPageId } from "./LegalPages";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
   Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp,
@@ -27,12 +28,12 @@ const sections: { label: Section; icon: typeof LayoutDashboard }[] = [
 
 // Productos, precios y stock completamente ficticios para maquetar. Se sustituirán por los datos reales.
 const demoLots: Lot[] = [
-  { id: "VT-014", name: "Vintage mix", category: "Selección mixta · Calidad A/B", group: "Mixto", quality: "A/B", price: 18, minimum: 1, stock: 35, image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85", tag: "Más vendido", tiers: [{min:1,price:18},{min:5,price:17.5},{min:10,price:17},{min:15,price:16.5}] },
-  { id: "VT-021", name: "Sportswear retro", category: "Sudaderas y camisetas deportivas", group: "Deportivo", quality: "A/B", price: 19.5, minimum: 2, stock: 22, image: "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=1000&q=85", tag: "Nuevo", tiers: [{min:2,price:19.5},{min:5,price:19}] },
-  { id: "VT-008", name: "Denim selection", category: "Vaqueros · Diferentes cortes", group: "Denim", quality: "A", price: 17, minimum: 3, stock: 40, image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=85", tag: "Stock limitado", tiers: [{min:3,price:17},{min:10,price:16.5}] },
-  { id: "VT-033", name: "Knitwear vintage", category: "Jerséis y punto", group: "Mixto", quality: "A/B", price: 16.5, minimum: 2, stock: 18, image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=1000&q=85", tag: "Selección", tiers: [{min:2,price:16.5},{min:8,price:16}] },
-  { id: "VT-040", name: "Outdoor & utility", category: "Chaquetas y prendas outdoor", group: "Outdoor", quality: "B", price: 20, minimum: 2, stock: 16, image: "https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=1000&q=85", tag: "Edición", tiers: [{min:2,price:20},{min:6,price:19}] },
-  { id: "VT-052", name: "Shirts selection", category: "Camisas vintage variadas", group: "Mixto", quality: "A/B", price: 15.5, minimum: 1, stock: 28, image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=1000&q=85", tag: "Precio especial", tiers: [{min:1,price:15.5},{min:10,price:15}] },
+  { id: "VT-014", name: "Vintage mix", category: "Selección mixta · Calidad A/B", group: "Mixto", quality: "A/B", price: 18, minimum: 1, stock: 35, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Más vendido", tiers: [{min:1,price:18},{min:5,price:17.5},{min:10,price:17},{min:15,price:16.5}] },
+  { id: "VT-021", name: "Sportswear retro", category: "Sudaderas y camisetas deportivas", group: "Deportivo", quality: "A/B", price: 19.5, minimum: 2, stock: 22, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Nuevo", tiers: [{min:2,price:19.5},{min:5,price:19}] },
+  { id: "VT-008", name: "Denim selection", category: "Vaqueros · Diferentes cortes", group: "Denim", quality: "A", price: 17, minimum: 3, stock: 40, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Stock limitado", tiers: [{min:3,price:17},{min:10,price:16.5}] },
+  { id: "VT-033", name: "Knitwear vintage", category: "Jerséis y punto", group: "Mixto", quality: "A/B", price: 16.5, minimum: 2, stock: 18, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Selección", tiers: [{min:2,price:16.5},{min:8,price:16}] },
+  { id: "VT-040", name: "Outdoor & utility", category: "Chaquetas y prendas outdoor", group: "Outdoor", quality: "B", price: 20, minimum: 2, stock: 16, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Edición", tiers: [{min:2,price:20},{min:6,price:19}] },
+  { id: "VT-052", name: "Shirts selection", category: "Camisas vintage variadas", group: "Mixto", quality: "A/B", price: 15.5, minimum: 1, stock: 28, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Precio especial", tiers: [{min:1,price:15.5},{min:10,price:15}] },
 ];
 type CartLine = { lot: Lot; kg: number };
 const euro = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
@@ -40,6 +41,7 @@ const unitPrice = (lot: Lot, kg: number) => [...lot.tiers].sort((a,b)=>b.min-a.m
 
 function App() {
   const [active, setActive] = useState<Section>("Panel");
+  const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
   const [lots, setLots] = useState<Lot[]>(demoLots);
   const [liveCatalog, setLiveCatalog] = useState(false);
   const [catalogHasDemo, setCatalogHasDemo] = useState(false);
@@ -107,7 +109,7 @@ function App() {
     return () => { cancelled = true; };
   }, []);
 
-  const go = (section: Section) => { setActive(section); setMobileMenu(false); setCartOpen(false); };
+  const go = (section: Section) => { setActive(section); setLegalPage(null); setMobileMenu(false); setCartOpen(false); };
   const filteredLots = useMemo(() => lots.filter(lot =>
     (category === "Todos" || lot.group === category) &&
     (lot.name + " " + lot.category + " " + lot.id).toLowerCase().includes(query.toLowerCase())
@@ -141,7 +143,7 @@ function App() {
       <main className="main">
         <header className="topbar">
           <button className="icon-button mobile-only" aria-label="Abrir menú" onClick={()=>setMobileMenu(true)}><Menu size={20}/></button>
-          <div className="breadcrumb"><span>Vinteg</span><span className="slash">/</span><strong>{active}</strong></div>
+          <div className="breadcrumb"><span>Vinteg</span><span className="slash">/</span><strong>{legalPage ? "Información legal" : active}</strong></div>
           <div className="top-actions">
             <label className="searchbox"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar lotes..."/></label>
             <button className="icon-button" aria-label="Cambiar tema" onClick={()=>setDark(!dark)}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
@@ -151,7 +153,7 @@ function App() {
           </div>
         </header>
         <div className="content">
-          {active==="Catálogo" ? (
+          {legalPage ? <LegalPage page={legalPage} onNavigate={setLegalPage} onBack={()=>setLegalPage(null)} /> : active==="Catálogo" ? (
             <>
               <section className="catalog-intro"><div><div className="eyebrow">STOCK PARA TU NEGOCIO</div><h1>Catálogo<span>.</span></h1><p>Explora los lotes disponibles y prepara tu solicitud de compra.</p></div><button className="button button-dark" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Carrito ({cart.length})</button></section>
               <div className="sample-banner"><Sparkles size={16}/><span>{liveCatalog ? (catalogHasDemo ? "Catálogo conectado. Incluye lotes ficticios de demostración que podrás editar." : "Catálogo conectado: los lotes y tarifas proceden de Supabase.") : (catalogMessage || "Catálogo de demostración: nombres, fotos, precios y existencias son ficticios.")}</span></div>
@@ -185,7 +187,7 @@ function App() {
           ) : (
             <section className="placeholder-page"><div className="eyebrow">ESPACIO RESELLER</div><h1>{active}<span>.</span></h1><p>Esta sección se conectará a Supabase en una fase posterior. La estructura de producto y sus permisos ya están definidos.</p><button className="button button-dark" onClick={()=>go("Catálogo")}>Volver al catálogo <ArrowRight size={16}/></button></section>
           )}
-          <footer className="footer-note">Vinteg <span>·</span> Tu negocio vintage, mejor organizado.</footer>
+          <footer className="footer-note legal-footer"><span>Vinteg · Tu negocio vintage, mejor organizado.</span><nav aria-label="Información legal">{[{id:"aviso",label:"Aviso legal"},{id:"privacidad",label:"Privacidad"},{id:"cookies",label:"Cookies"},{id:"condiciones",label:"Condiciones"},{id:"devoluciones",label:"Envíos y devoluciones"},{id:"contacto",label:"Contacto"}].map(item=><button key={item.id} onClick={()=>setLegalPage(item.id as LegalPageId)}>{item.label}</button>)}</nav></footer>
         </div>
         {cart.length>0&&<button className="cart-float" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Ver carrito <b>{cartCount} kg</b></button>}
       </main>
