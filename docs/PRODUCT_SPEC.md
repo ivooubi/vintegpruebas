@@ -76,12 +76,21 @@ Separate restricted administrator workspace:
 - GitHub Pages is static hosting; Supabase provides backend services.
 - Never use invented demo stock, pricing, revenue or profit as real business data. Demo figures must be clearly labelled.
 
+## Implementation status
+- Responsive frontend foundation and design system: initial version committed.
+- Catalog: connected to Supabase; demo seed rows are labelled as examples.
+- Cart: visual request flow is present; real guest order submission remains disabled pending server-side abuse protection and privacy review.
+- Authentication: email/password UI is connected to Supabase Auth; email confirmation follows the project Auth settings. Google OAuth UI is present but requires enabling/configuring the provider and allowed redirect URLs in Supabase.
+- Chat: authenticated customer conversation, text history and Realtime message subscription are implemented against the existing RLS-protected tables. The current chat supports text only.
+- Inventory, finance persistence, exports, admin workflows, notifications and media retention automation remain incomplete.
+- CI/deployment still needs a successful build run and GitHub Pages configuration.
+
 ## Implementation phases
 1. Responsive frontend foundation and design system.
-2. Catalog, lot management, cart and guest order requests.
-3. Authentication, profiles and role-based admin access.
-4. Reseller inventory, finance and calculators.
-5. Private chat, Realtime, media lifecycle cleanup and notifications.
+2. Catalog, lot management, cart and guest order request interface.
+3. Authentication and private text chat foundation.
+4. Reseller inventory, finance persistence and calculators.
+5. Admin workflows, notifications and chat media lifecycle cleanup.
 6. Security review, accessibility, build checks and deployment.
 
 ## Open operational requirements
