@@ -39,6 +39,7 @@ function App() {
   const [active, setActive] = useState<Section>("Panel");
   const [lots, setLots] = useState<Lot[]>(demoLots);
   const [liveCatalog, setLiveCatalog] = useState(false);
+  const [catalogHasDemo, setCatalogHasDemo] = useState(false);
   const [catalogHasDemoLots, setCatalogHasDemoLots] = useState(false);
   const [catalogMessage, setCatalogMessage] = useState("");
   const [submittingOrder, setSubmittingOrder] = useState(false);
@@ -94,13 +95,14 @@ function App() {
           minimum: Number(row.minimum_kg),
           stock: Number(row.stock_kg),
           image,
-          tag: "Disponible",
+          tag: row.is_demo ? "Ejemplo" : "Disponible",
           tiers: (row.lot_price_tiers || []).map((tier: any) => ({ min: Number(tier.min_kg), price: Number(tier.price_per_kg) })),
         };
       });
       setLots(mapped);
       setCatalogHasDemoLots(data.some((row: any) => row.is_demo));
       setLiveCatalog(true);
+      setCatalogHasDemo(mapped.some((row: any) => row.is_demo));
       setCatalogMessage("");
     };
     void loadLots();
@@ -108,28 +110,7 @@ function App() {
   }, []);
 
   const submitOrder = async () => {
-    const client = supabase;
-    if (!client || !liveCatalog) {
-      setOrderError("El envío real estará disponible cuando se configure Supabase y haya lotes publicados.");
-      return;
-    }
-    setSubmittingOrder(true);
-    setOrderError("");
-    const { data, error } = await client.rpc("create_guest_order", {
-      p_customer_name: customerName,
-      p_customer_email: customerEmail,
-      p_customer_phone: customerPhone,
-      p_shipping_address: customerAddress,
-      p_items: cart.map(line => ({ lot_id: line.lot.id, kg: line.kg })),
-    });
-    setSubmittingOrder(false);
-    if (error) {
-      setOrderError(error.message || "No se pudo enviar la solicitud. Comprueba los datos e inténtalo de nuevo.");
-      return;
-    }
-    setSubmittedOrderNumber(String(data));
-    setOrderPreview(true);
-    setCart([]);
+    setOrderError("La recepción de pedidos reales está temporalmente desactivada mientras se termina de proteger el formulario y configurar las condiciones de compra. Esta vista es una demostración.");
   };
 
   const go = (section: Section) => { setActive(section); setMobileMenu(false); setCartOpen(false); };
@@ -216,7 +197,7 @@ function App() {
           <div className="checkout-form"><label>Nombre y apellidos<input value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Tu nombre"/></label><label>Correo electrónico<input type="email" value={customerEmail} onChange={e=>setCustomerEmail(e.target.value)} placeholder="nombre@correo.com"/></label><label>Teléfono<input value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} placeholder="Teléfono de contacto"/></label><label>Dirección de envío<textarea value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)} placeholder="Dirección, localidad y código postal"/></label></div>
           <div className="drawer-total"><span>Total estimado de lotes</span><strong>{euro(cartTotal)}</strong><small>El envío se calculará manualmente por Vinteg. No se cobrará ahora.</small></div>
           {orderError&&<p className="form-error" role="alert">{orderError}</p>}
-          <button className="button button-dark drawer-cta" disabled={!customerName.trim()||!customerEmail.includes("@")||!customerPhone.trim()||!customerAddress.trim()||submittingOrder} onClick={()=>void submitOrder()}>{submittingOrder ? "Enviando solicitud..." : liveCatalog ? "Enviar solicitud" : "Probar solicitud (demo)"} <ArrowRight size={16}/></button>
+          <button className="button button-dark drawer-cta" disabled={!customerName.trim()||!customerEmail.includes("@")||!customerPhone.trim()||!customerAddress.trim()||submittingOrder||true} onClick={()=>void submitOrder()}>"Solicitudes reales próximamente" <ArrowRight size={16}/></button>
           <button className="back-link" onClick={()=>setCheckout(false)}>Volver al carrito</button>
         </> : <>
           {cart.length===0?<div className="empty-state">Tu carrito está vacío.</div>:<div className="cart-lines">{cart.map(line=><div className="cart-line" key={line.lot.id}><img src={line.lot.image} alt=""/><div className="cart-line-info"><strong>{line.lot.name}</strong><span>{euro(unitPrice(line.lot,line.kg))} / kg</span><div className="quantity-control"><button aria-label="Quitar un kilo" onClick={()=>updateKg(line.lot.id,line.kg-1)} disabled={line.kg<=line.lot.minimum}><Minus size={13}/></button><b>{line.kg} kg</b><button aria-label="Añadir un kilo" onClick={()=>updateKg(line.lot.id,line.kg+1)} disabled={line.kg>=line.lot.stock}><Plus size={13}/></button></div></div><div className="cart-line-end"><strong>{euro(line.kg*unitPrice(line.lot,line.kg))}</strong><button className="remove-line" aria-label="Eliminar lote" onClick={()=>removeLine(line.lot.id)}><Trash2 size={15}/></button></div></div>)}</div>}
