@@ -74,6 +74,13 @@ Este inventario debe convertirse en el Registro de Actividades de Tratamiento (R
 - [ ] Definir proceso de inspección de lotes, defectos, prendas contaminadas o peligrosas y criterios verificables de calidad A/B.
 - [ ] Evitar afirmar marcas, composición, origen o estado que no se haya verificado.
 
+
+### Ley de Servicios Digitales (DSA)
+- [ ] Analizar formalmente si el alojamiento de mensajes privados del chat constituye un servicio de alojamiento/intermediación bajo el Reglamento (UE) 2022/2065 y qué obligaciones básicas resultan aplicables.
+- [ ] El chat actual no difunde contenido de usuarios al público y Vinteg no es un marketplace; no asumir que las obligaciones específicas de plataformas en línea o trazabilidad de comerciantes se aplican sin cambiar el producto.
+- [ ] Si se habilita contenido público, reseñas, anuncios, publicaciones o ventas de terceros, reevaluar inmediatamente la clasificación DSA y las obligaciones adicionales.
+- [ ] Si se confirma que Vinteg presta un servicio de alojamiento sujeto al DSA, establecer punto de contacto, canal de notificación de contenido ilícito y procedimiento de respuesta/transparencia que corresponda. Revisar las exenciones y obligaciones proporcionales para microempresas.
+
 ### Fiscalidad, envases y actividad
 - [ ] Obtener asesoramiento sobre alta/forma de actividad, IVA, régimen especial de bienes usados (si procede), facturación y obligaciones contables.
 - [ ] Revisar ventas intracomunitarias, NIF-IVA/VIES y OSS cuando la operativa transfronteriza lo haga aplicable.
