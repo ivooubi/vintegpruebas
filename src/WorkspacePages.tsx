@@ -17,7 +17,6 @@ const demoStock = [
 export default function WorkspacePage({page}:{page:Page}) {
   const [search,setSearch]=useState("");
   const [period,setPeriod]=useState("Este mes");
-  const [kg,setKg]=useState("5");
   const [price,setPrice]=useState("18");
   const [cost,setCost]=useState("6");
   const [target,setTarget]=useState("1000");
