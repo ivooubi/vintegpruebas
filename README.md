@@ -23,6 +23,10 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - Supabase Postgres, Auth, Realtime y Storage.
 - GitHub Pages para frontend estático.
 
+## Verificación del frontend
+
+La comprobación automatizada ejecuta `npm run build`, que realiza el chequeo de TypeScript y genera la versión de producción con Vite. El build debe estar en verde antes de activar el despliegue público.
+
 ## Desarrollo local
 
 ```bash
