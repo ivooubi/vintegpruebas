@@ -196,3 +196,13 @@ button{cursor:pointer}
 .legal-footer button{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline;text-underline-offset:3px;padding:3px;cursor:pointer}
 .legal-gate{max-width:540px;margin:50px auto;padding:30px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 @media(max-width:700px){.legal-page{padding:8px 0 24px}.legal-heading h1{font-size:23px}.legal-document{padding:17px;font-size:11px}.legal-nav{margin-right:-12px}.legal-footer nav{gap:4px}}
+
+/* Weighted inventory allocation */
+.oi-field-help{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:-3px}
+.oi-cost-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2,var(--surface))}
+.oi-cost-preview span{font-size:10px;color:var(--muted);line-height:1.4}
+.oi-cost-preview strong{font-size:14px;white-space:nowrap}
+.oi-inline-number{width:88px;min-width:76px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;font-size:11px}
+.oi-margin-positive{color:var(--success,#287a52)}
+.oi-weight-stats article strong{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.oi-cost-preview{align-items:flex-start;flex-direction:column;gap:5px}.oi-inline-number{width:80px}}
