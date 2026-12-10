@@ -57,7 +57,7 @@ El workflow de despliegue está en `.github/workflows/deploy.yml`. Para activarl
 3. Añadir las variables de Actions `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Ejecutar de nuevo **Deploy Vinteg to GitHub Pages**.
 
-El workflow está preparado. Pages debe habilitarse en los ajustes del repositorio antes de poder verificar el despliegue. La última ejecución de compilación disponible corresponde a un commit anterior y falló por código sin uso; esos avisos se han corregido en commits posteriores, pero falta una ejecución nueva que confirme el build.
+La comprobación de TypeScript y Vite terminó correctamente en la PR #3. Durante la instalación, npm informó de una vulnerabilidad de severidad alta en una dependencia; todavía debe identificarse y revisarse antes de producción. Pages debe habilitarse en los ajustes del repositorio para verificar el despliegue público.
 
 ## Alcance aprobado
 
