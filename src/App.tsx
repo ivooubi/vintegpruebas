@@ -8,7 +8,7 @@ import LegalPage, { type LegalPageId } from "./LegalPages";
 import AuthPage from "./AuthPage";
 import DashboardPage from "./DashboardPage";
 import {
-  ArrowRight, Bell, Boxes, Calculator, CircleHelp, LayoutDashboard, LogIn,
+  ArrowRight, Bell, Calculator, CircleHelp, LayoutDashboard, LogIn,
   LogOut, Menu, MessageCircle, Minus, Package, Plus, ReceiptText, Search,
   Settings, ShoppingBag, SlidersHorizontal, Sparkles, Sun, Moon, X, Wallet,
   List, Grid2X2, Trash2, ShoppingCart, CheckCircle2
@@ -156,9 +156,9 @@ function App() {
       <aside className={mobileMenu ? "sidebar open" : "sidebar"}>
         <div className="brand"><div className="brand-mark">V</div><span>vinteg<span className="brand-dot">.</span></span></div>
         <div className="workspace-label">GESTIÓN DE NEGOCIO</div>
-        <nav className="nav-list">{sections.map(({label,icon:Icon})=><button key={label} className={active===label?"nav-item active":"nav-item"} onClick={()=>go(label)}><Icon size={18}/><span>{label}</span></button>)}</nav>
+        <nav className="nav-list">{sections.filter(({label})=>label!=="Chat").map(({label,icon:Icon})=><button key={label} className={active===label?"nav-item active":"nav-item"} onClick={()=>go(label)}><Icon size={18}/><span>{label}</span></button>)}</nav>
         <div className="sidebar-bottom">
-          <button className="nav-item"><CircleHelp size={18}/><span>Centro de ayuda</span></button>
+          <button className={active==="Chat"?"nav-item active":"nav-item"} onClick={()=>go("Chat")}><MessageCircle size={18}/><span>Ayuda y chat</span></button>
           <button className="nav-item"><Settings size={18}/><span>Configuración</span></button>
           <div className="profile-card"><div className="avatar">{userEmail?.slice(0,2).toUpperCase()??"VR"}</div><div className="profile-copy"><strong>Mi cuenta</strong><span>{userEmail??"Espacio reseller"}</span></div></div>
         </div>
@@ -186,7 +186,7 @@ function App() {
                 <div className="view-actions"><button className="filter-toggle" onClick={()=>setMobileFilter(!mobileFilter)}><SlidersHorizontal size={16}/> Filtros</button><button className={view==="grid"?"view-button active":"view-button"} aria-label="Vista de cuadrícula" onClick={()=>setView("grid")}><Grid2X2 size={17}/></button><button className={view==="list"?"view-button active":"view-button"} aria-label="Vista de lista" onClick={()=>setView("list")}><List size={17}/></button></div>
               </section>
               {mobileFilter&&<div className="mobile-filter-panel"><span>Filtrar por categoría</span>{["Todos","Mixto","Deportivo","Denim","Outdoor"].map(c=><button key={c} onClick={()=>{setCategory(c);setMobileFilter(false)}}>{c}</button>)}</div>}
-              <div className="results-row"><span>{filteredLots.length} lotes de ejemplo</span><span>Precios configurados por lote</span></div>
+              <div className="results-row"><span>{filteredLots.length} {liveCatalog?"lotes disponibles":"lotes de demostración"}</span><span>Precios configurados por lote</span></div>
               <section className={view==="grid"?"catalog-grid":"catalog-list"}>
                 {filteredLots.map(lot=><LotCard key={lot.id} lot={lot} onAdd={()=>addLot(lot)} list={view==="list"}/>)}
                 {filteredLots.length===0&&<div className="empty-state">No encontramos lotes con esa búsqueda.</div>}
@@ -209,7 +209,7 @@ function App() {
         </div>
         {cart.length>0&&<button className="cart-float" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Ver carrito <b>{cartCount} kg</b></button>}
       </main>
-      <nav className="mobile-nav">{sections.slice(0,5).map(({label,icon:Icon})=><button key={label} className={active===label?"mobile-nav-item active":"mobile-nav-item"} onClick={()=>go(label)}><Icon size={19}/><span>{label}</span></button>)}<button className="mobile-nav-item" onClick={()=>go("Chat")}><MessageCircle size={19}/><span>Chat</span></button></nav>
+      <nav className="mobile-nav">{sections.slice(0,5).map(({label,icon:Icon})=><button key={label} className={active===label?"mobile-nav-item active":"mobile-nav-item"} onClick={()=>go(label)}><Icon size={19}/><span>{label==="Compras e inventario"?"Compras":label}</span></button>)}</nav>
       {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}>
         <div className="drawer-head"><div><div className="eyebrow">TU SELECCIÓN</div><h2>Carrito</h2></div><button className="icon-button" onClick={()=>{setCartOpen(false);setCheckout(false)}} aria-label="Cerrar carrito"><X size={18}/></button></div>
         {orderPreview ? <div className="order-preview"><CheckCircle2 size={34}/><h3>Solicitud recibida</h3><p>Esta es una previsualización; no se ha registrado ningún pedido real.</p><button className="button button-dark" onClick={()=>{setOrderPreview(false);setCheckout(false);setCartOpen(false)}}>Entendido</button></div> : checkout ? <>
@@ -233,6 +233,6 @@ function App() {
 function LotCard({lot,onAdd,list=false}:{lot:Lot;onAdd:()=>void;list?:boolean}) {
   return <article className={list?"lot-card lot-row":"lot-card"}>
     <div className="lot-image"><img src={lot.image} alt={"Imagen ilustrativa de "+lot.name}/><span className="lot-tag">{lot.tag}</span></div>
-    <div className="lot-info"><div className="lot-meta"><span>{lot.id}</span><span>·</span><span>{lot.group}</span><span>·</span><span>Calidad {lot.quality}</span></div><h3>{lot.name}</h3><p>{lot.category}</p><div className="lot-details"><span>Mínimo: {lot.minimum} kg</span><span>Stock demo: {lot.stock} kg</span></div><div className="lot-footer"><div><strong>{euro(lot.price)}</strong><span>/ kg desde</span></div><button className="add-button" onClick={onAdd}><Plus size={16}/><span>Añadir al carrito</span></button></div></div>
+    <div className="lot-info"><div className="lot-meta"><span>{lot.id}</span><span>·</span><span>{lot.group}</span><span>·</span><span>Calidad {lot.quality}</span></div><h3>{lot.name}</h3><p>{lot.category}</p><div className="lot-details"><span>Mínimo: {lot.minimum} kg</span><span>{lot.tag==="Ejemplo"?"Stock de ejemplo":"Stock disponible"}: {lot.stock} kg</span></div><div className="lot-footer"><div><strong>{euro(lot.price)}</strong><span>/ kg desde</span></div><button className="add-button" onClick={onAdd}><Plus size={16}/><span>Añadir al carrito</span></button></div></div>
   </article>;
 }
