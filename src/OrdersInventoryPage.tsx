@@ -39,6 +39,8 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
   const [editStatus,setEditStatus]=useState<Item["status"]>("available");
   const [soldPrice,setSoldPrice]=useState("");
 
+  useEffect(()=>{setView(initialView);setSearch("");},[initialView]);
+
   useEffect(()=>{
     if(!supabase){setChecking(false);return;}
     let active=true;
@@ -68,7 +70,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
 
   const incomingOrders=useMemo(()=>orders.filter(o=>!["delivered","rejected","cancelled"].includes(o.status)),[orders]);
   const incomingKg=incomingOrders.reduce((sum,o)=>sum+(o.order_items??[]).reduce((n,line)=>n+Number(line.quantity_kg),0),0);
-  const remainingKg=batches.reduce((n,b)=>n+Number(b.remaining_kg),0);
+  const totalKg=batches.reduce((n,b)=>n+Number(b.total_kg),0);
   const availableItems=items.filter(i=>i.status==="available").length;
   const filteredOrders=orders.filter(o=>(o.order_number+" "+o.status+" "+(o.order_items??[]).map(x=>x.lot_name_snapshot).join(" ")).toLowerCase().includes(search.toLowerCase()));
   const filteredBatches=batches.filter(b=>(b.lot_name+" "+(b.source_order_number??"")).toLowerCase().includes(search.toLowerCase()));
@@ -133,7 +135,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
     </>:<>
       <div className="workspace-stat-row">
         <article><span>Lotes recibidos</span><strong>{batches.length}</strong><small>Compras marcadas como entregadas</small></article>
-        <article><span>Kilos disponibles en lotes</span><strong>{remainingKg.toLocaleString("es-ES",{maximumFractionDigits:2})} kg</strong><small>Sin desglosar</small></article>
+        <article><span>Kilos comprados</span><strong>{totalKg.toLocaleString("es-ES",{maximumFractionDigits:2})} kg</strong><small>Sin desglosar</small></article>
         <article><span>Prendas disponibles</span><strong>{availableItems}</strong><small>Prendas individuales registradas</small></article>
       </div>
       <div className="workspace-toolbar"><label className="workspace-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar lotes o prendas"/></label><span>{loading?"Actualizando…":filteredBatches.length+" lotes · "+filteredItems.length+" prendas"}</span></div>
@@ -152,7 +154,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
         </form>
       </section>}
       <section className="workspace-panel oi-section"><div className="workspace-panel-head"><div><h2>Lotes recibidos</h2><p>Se crean automáticamente cuando un pedido pasa a entregado.</p></div></div>
-        {filteredBatches.length? <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Lote</th><th>Pedido</th><th>Kilos</th><th>Coste total</th><th>Por desglosar</th></tr></thead><tbody>{filteredBatches.map(b=><tr key={b.id}><td><strong>{b.lot_name}</strong></td><td>{b.source_order_number??"—"}</td><td>{Number(b.total_kg).toLocaleString("es-ES",{maximumFractionDigits:2})} kg</td><td>{money(Number(b.total_cost))}</td><td>{Number(b.remaining_kg).toLocaleString("es-ES",{maximumFractionDigits:2})} kg</td></tr>)}</tbody></table></div>:<div className="oi-empty"><Boxes size={22}/><strong>Tu inventario de lotes está vacío.</strong><p>Cuando un pedido se marque como entregado, el sistema creará aquí el lote recibido.</p></div>}
+        {filteredBatches.length? <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Lote</th><th>Pedido</th><th>Kilos</th><th>Coste total</th><th>Kilos del lote</th></tr></thead><tbody>{filteredBatches.map(b=><tr key={b.id}><td><strong>{b.lot_name}</strong></td><td>{b.source_order_number??"—"}</td><td>{Number(b.total_kg).toLocaleString("es-ES",{maximumFractionDigits:2})} kg</td><td>{money(Number(b.total_cost))}</td><td>{Number(b.total_kg).toLocaleString("es-ES",{maximumFractionDigits:2})} kg</td></tr>)}</tbody></table></div>:<div className="oi-empty"><Boxes size={22}/><strong>Tu inventario de lotes está vacío.</strong><p>Cuando un pedido se marque como entregado, el sistema creará aquí el lote recibido.</p></div>}
       </section>
       <section className="workspace-panel oi-section"><div className="workspace-panel-head"><div><h2>Prendas individuales</h2><p>Desglosa tus lotes y controla el estado de cada prenda.</p></div></div>
         {filteredItems.length?<div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Prenda</th><th>Marca / talla</th><th>Lote</th><th>Coste</th><th>Precio venta</th><th>Estado</th><th></th></tr></thead><tbody>{filteredItems.map(item=><tr key={item.id}>
