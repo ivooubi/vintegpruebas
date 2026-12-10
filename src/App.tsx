@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { supabase } from "./lib/supabase";
 import WorkspacePage from "./WorkspacePages";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
@@ -22,7 +23,7 @@ const sections: { label: Section; icon: typeof LayoutDashboard }[] = [
 ];
 
 // Productos, precios y stock completamente ficticios para maquetar. Se sustituirán por los datos reales.
-const lots: Lot[] = [
+const demoLots: Lot[] = [
   { id: "VT-014", name: "Vintage mix", category: "Selección mixta · Calidad A/B", group: "Mixto", quality: "A/B", price: 18, minimum: 1, stock: 35, image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85", tag: "Más vendido", tiers: [{min:1,price:18},{min:5,price:17.5},{min:10,price:17},{min:15,price:16.5}] },
   { id: "VT-021", name: "Sportswear retro", category: "Sudaderas y camisetas deportivas", group: "Deportivo", quality: "A/B", price: 19.5, minimum: 2, stock: 22, image: "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=1000&q=85", tag: "Nuevo", tiers: [{min:2,price:19.5},{min:5,price:19}] },
   { id: "VT-008", name: "Denim selection", category: "Vaqueros · Diferentes cortes", group: "Denim", quality: "A", price: 17, minimum: 3, stock: 40, image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=85", tag: "Stock limitado", tiers: [{min:3,price:17},{min:10,price:16.5}] },
@@ -36,6 +37,12 @@ const unitPrice = (lot: Lot, kg: number) => [...lot.tiers].sort((a,b)=>b.min-a.m
 
 function App() {
   const [active, setActive] = useState<Section>("Panel");
+  const [lots, setLots] = useState<Lot[]>(demoLots);
+  const [liveCatalog, setLiveCatalog] = useState(false);
+  const [catalogMessage, setCatalogMessage] = useState("");
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [submittedOrderNumber, setSubmittedOrderNumber] = useState("");
+  const [orderError, setOrderError] = useState("");
   const [dark, setDark] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [query, setQuery] = useState("");
