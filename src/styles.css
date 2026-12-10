@@ -206,3 +206,13 @@ button{cursor:pointer}
 .oi-margin-positive{color:var(--success,#287a52)}
 .oi-weight-stats article strong{font-variant-numeric:tabular-nums}
 @media(max-width:700px){.oi-cost-preview{align-items:flex-start;flex-direction:column;gap:5px}.oi-inline-number{width:80px}}
+
+
+/* Login de acceso al espacio privado */
+.auth-page{min-height:55vh;display:flex;align-items:flex-start;justify-content:center;padding-top:24px}
+.auth-page .auth-card{width:100%;margin:0 auto}
+.auth-page .auth-privacy{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px}
+.auth-back{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--text);font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.auth-top-button{white-space:nowrap;min-height:36px;padding:9px 12px;font-size:11px}
+.auth-top-button:not(.button-dark){background:var(--surface);border:1px solid var(--line);color:var(--text)}
+@media(max-width:700px){.auth-top-button{padding:8px 9px;font-size:10px}.auth-page{padding-top:8px}}
