@@ -32,14 +32,12 @@ Pending purchases appear as “Pedidos por llegar” until delivery.
 Two views: batches/lots and individual garments. A batch can be split into individual garments. Cost allocation supports both automatic average cost and manual per-garment costs. All corrections are editable and traceable.
 
 ## Finance tools
-- Income, expenses and net profit
-- Monthly performance charts
-- Profit margin per garment
-- Average purchase cost per kg
-- Profitability per purchased lot
-- Outstanding receivables
-- Monthly sales and profit targets
-- Export to Excel or PDF
+- Income, expenses and net profit (manual entries currently connected to Supabase)
+- Monthly performance charts (last six months)
+- Outstanding receivables (pending income)
+- Monthly sales and profit targets (saved per account)
+- CSV export currently available; Excel/PDF export remains pending
+- Per-garment and per-lot cost allocation and profit analytics remain pending
 
 ## Calculators
 - Cost per garment
@@ -82,7 +80,8 @@ Separate restricted administrator workspace:
 - Cart: visual request flow is present; real guest order submission remains disabled pending server-side abuse protection and privacy review.
 - Authentication: email/password UI is connected to Supabase Auth; email confirmation follows the project Auth settings. Google OAuth UI is present but requires enabling/configuring the provider and allowed redirect URLs in Supabase.
 - Chat: authenticated customer conversation, text history and Realtime message subscription are implemented against the existing RLS-protected tables. The current chat supports text only.
-- Inventory, finance persistence, exports, admin workflows, notifications and media retention automation remain incomplete.
+- Finance: private manual income/expense records, period filters, net result, pending receivables, six-month chart, monthly targets and CSV export are implemented. Excel/PDF, editing entries and automatic links to orders/inventory remain incomplete.
+- Inventory persistence, admin workflows, notifications and chat media retention automation remain incomplete.
 - CI/deployment still needs a successful build run and GitHub Pages configuration.
 
 ## Implementation phases
