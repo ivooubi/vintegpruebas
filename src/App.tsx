@@ -98,7 +98,6 @@ function App() {
         };
       });
       setLots(mapped);
-      setCatalogHasDemoLots(data.some((row: any) => row.is_demo));
       setLiveCatalog(true);
       setCatalogHasDemo(mapped.some((row: any) => row.is_demo));
       setCatalogMessage("");
