@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "./lib/supabase";
-import { ArrowRight, Check, CircleUserRound, LoaderCircle, LogOut, MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, LoaderCircle, LogOut, MessageCircle, Send, ShieldCheck } from "lucide-react";
 import type { User, RealtimeChannel } from "@supabase/supabase-js";
 
 type ChatMessage = { id: string; conversation_id: string; sender_id: string; content: string; created_at: string };
