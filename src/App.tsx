@@ -43,8 +43,6 @@ function App() {
   const [liveCatalog, setLiveCatalog] = useState(false);
   const [catalogHasDemo, setCatalogHasDemo] = useState(false);
   const [catalogMessage, setCatalogMessage] = useState("");
-  const [submittingOrder, setSubmittingOrder] = useState(false);
-  const [submittedOrderNumber, setSubmittedOrderNumber] = useState("");
   const [dark, setDark] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [query, setQuery] = useState("");
@@ -191,7 +189,7 @@ function App() {
       <nav className="mobile-nav">{sections.slice(0,5).map(({label,icon:Icon})=><button key={label} className={active===label?"mobile-nav-item active":"mobile-nav-item"} onClick={()=>go(label)}><Icon size={19}/><span>{label}</span></button>)}<button className="mobile-nav-item" onClick={()=>go("Chat")}><MessageCircle size={19}/><span>Chat</span></button></nav>
       {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}>
         <div className="drawer-head"><div><div className="eyebrow">TU SELECCIÓN</div><h2>Carrito</h2></div><button className="icon-button" onClick={()=>{setCartOpen(false);setCheckout(false)}} aria-label="Cerrar carrito"><X size={18}/></button></div>
-        {orderPreview ? <div className="order-preview"><CheckCircle2 size={34}/><h3>Solicitud recibida</h3><p>{submittedOrderNumber ? "Tu número de pedido es " + submittedOrderNumber + ". Vinteg revisará la solicitud y añadirá el coste de envío manualmente." : "Esta es una previsualización; no se ha registrado ningún pedido real."}</p><button className="button button-dark" onClick={()=>{setOrderPreview(false);setCheckout(false);setCartOpen(false)}}>Entendido</button></div> : checkout ? <>
+        {orderPreview ? <div className="order-preview"><CheckCircle2 size={34}/><h3>Solicitud recibida</h3><p>Esta es una previsualización; no se ha registrado ningún pedido real.</p><button className="button button-dark" onClick={()=>{setOrderPreview(false);setCheckout(false);setCartOpen(false)}}>Entendido</button></div> : checkout ? <>
           <p className="drawer-note">Completa tus datos para enviar la solicitud. No se realizará ningún pago online.</p>
           <div className="checkout-form"><label>Nombre y apellidos<input value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Tu nombre"/></label><label>Correo electrónico<input type="email" value={customerEmail} onChange={e=>setCustomerEmail(e.target.value)} placeholder="nombre@correo.com"/></label><label>Teléfono<input value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} placeholder="Teléfono de contacto"/></label><label>Dirección de envío<textarea value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)} placeholder="Dirección, localidad y código postal"/></label></div>
           <div className="drawer-total"><span>Total estimado de lotes</span><strong>{euro(cartTotal)}</strong><small>El envío se calculará manualmente por Vinteg. No se cobrará ahora.</small></div>
