@@ -138,9 +138,8 @@ export default function FinancePage() {
     const sales=Number(targetSales),profit=Number(targetProfit);
     if(!Number.isFinite(sales)||!Number.isFinite(profit)||sales<0||profit<0){setError("Los objetivos no pueden ser negativos.");return;}
     setSaving(true);setError("");setNotice("");
-    const {data,error:goalError}=await supabase.from("monthly_goals")
-      .upsert({user_id:user.id,month:goalMonth,target_sales:sales,target_profit:profit},{onConflict:"user_id,month"})
-      .select("id,user_id,month,target_sales,target_profit").single();
+    const {error:goalError}=await supabase.from("monthly_goals")
+      .upsert({user_id:user.id,month:goalMonth,target_sales:sales,target_profit:profit},{onConflict:"user_id,month"});
     setSaving(false);
     if(goalError){setError("No se pudo guardar el objetivo mensual.");return;}
     setNotice("Objetivos actualizados.");
