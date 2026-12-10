@@ -11,7 +11,45 @@
       #root { min-height: 100vh; }
       .boot-message { max-width: 620px; margin: 12vh auto; padding: 24px; color: #20201d; font: 15px/1.6 Arial, sans-serif; }
       .boot-message strong { display: block; margin-bottom: 10px; font-size: 24px; }
+      .boot-message pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; background: #fffefa; border: 1px solid #e9e6dd; border-radius: 8px; }
     </style>
+    <script>
+      (function () {
+        var started = false;
+        function showProblem(title, detail) {
+          if (started) return;
+          var root = document.getElementById("root");
+          if (!root) return;
+          root.innerHTML = "";
+          var main = document.createElement("main");
+          main.className = "boot-message";
+          var heading = document.createElement("strong");
+          heading.textContent = title;
+          var explanation = document.createElement("p");
+          explanation.textContent = "La página se ha abierto, pero el código de Vinteg no ha podido iniciarse.";
+          var output = document.createElement("pre");
+          output.textContent = detail || "No se ha recibido información adicional del navegador.";
+          main.append(heading, explanation, output);
+          root.append(main);
+        }
+        window.addEventListener("viteg-app-started", function () { started = true; });
+        window.addEventListener("error", function (event) {
+          var target = event.target;
+          if (target && target.tagName === "SCRIPT") {
+            showProblem("No se ha podido cargar el JavaScript.", target.src || "El navegador no ha podido descargar el archivo de la aplicación.");
+          } else if (event.message) {
+            showProblem("Error al iniciar Vinteg.", event.message + (event.filename ? "\\nArchivo: " + event.filename : "") + (event.lineno ? "\\nLínea: " + event.lineno : ""));
+          }
+        }, true);
+        window.addEventListener("unhandledrejection", function (event) {
+          var reason = event.reason;
+          showProblem("Error al iniciar Vinteg.", reason && reason.message ? reason.message : String(reason));
+        });
+        window.setTimeout(function () {
+          if (!started) showProblem("Vinteg no ha terminado de iniciar.", "El navegador no ha confirmado el arranque de la aplicación en 12 segundos. Comprueba que JavaScript está permitido y que no hay un bloqueador interfiriendo.");
+        }, 12000);
+      })();
+    </script>
   </head>
   <body>
     <div id="root">
