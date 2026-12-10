@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowUpRight, Boxes, Calculator, CheckCircle2, Clock3, Euro, Package, Search, Truck } from "lucide-react";
+import { ArrowDownToLine, Boxes, Calculator, CheckCircle2, Euro, Package, Search, Truck } from "lucide-react";
 
 type Page = "Pedidos" | "Inventario" | "Finanzas" | "Calculadoras";
 const money = (n:number) => n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
@@ -25,7 +25,6 @@ export default function WorkspacePage({page}:{page:Page}) {
   const filteredOrders=useMemo(()=>demoOrders.filter(o=>(o.id+" "+o.name+" "+o.status).toLowerCase().includes(search.toLowerCase())),[search]);
   const filteredStock=useMemo(()=>stock.filter(o=>(o.id+" "+o.name+" "+o.status).toLowerCase().includes(search.toLowerCase())),[stock,search]);
   const margin=Number(price)-Number(cost);
-  const profit=margin*Number(kg);
   const breakEven=Number(cost)>0?Math.ceil(Number(target)/Number(cost)):0;
   const exportDemo=()=>window.alert("La exportación estará disponible al conectar los datos reales. Esta pantalla utiliza datos de demostración.");
   return <section className="workspace-page">
