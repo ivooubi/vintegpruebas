@@ -125,7 +125,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
     {view==="orders"?<>
       <div className="workspace-stat-row">
         <article><span>Pedidos por llegar</span><strong>{incomingOrders.length}</strong><small>Solicitudes y envíos pendientes</small></article>
-        <article><span>Kilos por recibir</span><strong>{incomingKg.toLocaleString("es-ES",{maximumFractionDigits:2})} kg</strong><small>Según tus pedidos pendientes</small></article>
+        <article><span>Kilos solicitados en pedidos abiertos</span><strong>{incomingKg.toLocaleString("es-ES",{maximumFractionDigits:2})} kg</strong><small>Según tus pedidos pendientes</small></article>
         <article><span>Pedidos recibidos</span><strong>{orders.filter(o=>o.status==="delivered").length}</strong><small>Los lotes recibidos pasan al inventario</small></article>
       </div>
       <div className="workspace-toolbar"><label className="workspace-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar por número, lote o estado"/></label><span>{loading?"Actualizando…":filteredOrders.length+" pedidos"}</span></div>
