@@ -135,3 +135,28 @@ button{cursor:pointer}
 .finance-row-actions{display:flex;align-items:center;gap:5px}
 .finance-cancel{width:100%;justify-content:center;background:transparent;border:1px solid var(--line);color:var(--text)}
 .finance-row-actions .finance-delete{width:28px;height:28px}
+
+
+/* Orders and inventory workspace */
+.oi-tabs{display:flex;gap:8px;align-items:center;margin:0 0 18px}
+.oi-tabs button{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+.oi-tabs button.selected{background:var(--accent-soft);border-color:var(--accent);color:var(--text);font-weight:650}
+.oi-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:24px;color:var(--muted);text-align:center}
+.oi-empty strong{color:var(--text);font-size:12px}
+.oi-empty p{max-width:390px;margin:0;font-size:10px;line-height:1.6}
+.oi-section{margin-top:16px}
+.oi-muted{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+.oi-form-panel{margin-bottom:16px}
+.oi-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.oi-form label,.oi-average label{display:grid;gap:6px;color:var(--muted);font-size:10px}
+.oi-form input,.oi-form select,.oi-average input,.oi-edit input,.oi-edit select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:10px 11px;font:inherit;font-size:11px}
+.oi-form>button{align-self:end;justify-content:center;min-height:37px}
+.oi-average{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.oi-average>div{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.oi-average span{color:var(--muted);font-size:10px}
+.oi-average strong{font-size:15px}
+.oi-average .workspace-text-btn{align-self:flex-start}
+.oi-edit{display:grid;gap:6px;min-width:125px}
+.oi-actions{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.oi-page .workspace-table{min-width:650px}
+@media(max-width:700px){.oi-form{grid-template-columns:1fr}.oi-average{grid-template-columns:1fr}.oi-tabs{width:100%}.oi-tabs button{flex:1;justify-content:center}.oi-page .workspace-page-head{align-items:flex-start}}
