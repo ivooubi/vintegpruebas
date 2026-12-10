@@ -236,3 +236,5 @@ function LotCard({lot,onAdd,list=false}:{lot:Lot;onAdd:()=>void;list?:boolean}) 
     <div className="lot-info"><div className="lot-meta"><span>{lot.id}</span><span>·</span><span>{lot.group}</span><span>·</span><span>Calidad {lot.quality}</span></div><h3>{lot.name}</h3><p>{lot.category}</p><div className="lot-details"><span>Mínimo: {lot.minimum} kg</span><span>{lot.tag==="Ejemplo"?"Stock de ejemplo":"Stock disponible"}: {lot.stock} kg</span></div><div className="lot-footer"><div><strong>{euro(lot.price)}</strong><span>/ kg desde</span></div><button className="add-button" onClick={onAdd}><Plus size={16}/><span>Añadir al carrito</span></button></div></div>
   </article>;
 }
+
+export default App;
