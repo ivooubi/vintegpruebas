@@ -82,7 +82,7 @@ Separate restricted administrator workspace:
 - Authentication: email/password UI is connected to Supabase Auth; email confirmation follows the project Auth settings. Google OAuth UI is present but requires enabling/configuring the provider and allowed redirect URLs in Supabase.
 - Chat: authenticated customer conversation, text history and Realtime message subscription are implemented against the existing RLS-protected tables. The current chat supports text only.
 - Finance: private manual income/expense records, period filters, net result, pending receivables, six-month chart, monthly targets, entry editing/deletion and CSV export are implemented. Excel/PDF and automatic links to orders/inventory remain incomplete.
-- Inventory persistence, admin workflows, notifications and chat media retention automation remain incomplete.
+- Orders and inventory now read/write reseller-owned data through RLS. Delivered orders create inventory batches through the existing database trigger; resellers can add individual garments, assign them to a batch, set cost/asking price and update garment status. Automatic finance entries when garments are sold, item-weight tracking, admin workflows, notifications and chat media retention automation remain incomplete.
 - CI/deployment still needs a successful build run and GitHub Pages configuration.
 
 ## Implementation phases
