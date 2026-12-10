@@ -129,7 +129,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
     const {error:updateError}=await supabase.from("inventory_batches").update({total_kg:kg,total_cost:purchase,shipping_cost:shipping}).eq("id",batch.id).eq("user_id",user.id);
     setSaving(false);
     if(updateError){setError("No se pudieron actualizar los costes del lote. "+updateError.message);return;}
-    setEditingBatchId(null);setNotice("Costes del lote actualizados. Los costes por prenda se han recalculado.");await loadData(user.id);
+    setEditingBatchId(null);setNotice("Lote actualizado. Los kilos disponibles y los costes por prenda se han recalculado.");await loadData(user.id);
   };
 
   if(checking)return <section className="workspace-page"><div className="finance-empty"><LoaderCircle className="finance-spin" size={25}/><p>Comprobando sesión…</p></div></section>;
@@ -180,7 +180,7 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
       <section className="workspace-panel oi-section"><div className="workspace-panel-head"><div><h2>Lotes recibidos</h2><p>Se crean automáticamente cuando un pedido pasa a entregado.</p></div></div>
         {filteredBatches.length? <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Lote</th><th>Recibido</th><th>Asignado</th><th>Sin desglosar</th><th>Compra</th><th>Envío</th><th>Coste/kg</th><th></th></tr></thead><tbody>{filteredBatches.map(b=><tr key={b.id}>
           <td><strong>{b.lot_name}</strong><small className="oi-muted">{b.source_order_number??"Lote manual"}</small></td>
-          <td>{Number(b.total_kg).toLocaleString("es-ES",{maximumFractionDigits:3})} kg</td>
+          <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0.001" step="0.001" value={editBatchTotalKg} onChange={e=>setEditBatchTotalKg(e.target.value)}/>:Number(b.total_kg).toLocaleString("es-ES",{maximumFractionDigits:3})+" kg"}</td>
           <td>{(Number(b.total_kg)-Number(b.remaining_kg)).toLocaleString("es-ES",{maximumFractionDigits:3})} kg</td>
           <td><strong>{Number(b.remaining_kg).toLocaleString("es-ES",{maximumFractionDigits:3})} kg</strong></td>
           <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0" step="0.01" value={editBatchCost} onChange={e=>setEditBatchCost(e.target.value)}/>:money(Number(b.total_cost))}</td>
