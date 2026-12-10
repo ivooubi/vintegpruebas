@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowDownToLine, ArrowUpRight, CircleAlert, LoaderCircle, Plus, Trash2, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import { ArrowDownToLine, CircleAlert, LoaderCircle, Plus, Trash2, Wallet } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import type { User } from "@supabase/supabase-js";
 
@@ -20,7 +20,6 @@ const isoToday = () => {
   const d = new Date();
   return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
 };
-const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const monthIso = (d: Date) => [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),"01"].join("-");
 const csvCell = (value: unknown) => '"' + String(value ?? "").replace(/"/g,'""') + '"';
 
@@ -28,7 +27,6 @@ export default function FinancePage() {
   const [user,setUser] = useState<User|null>(null);
   const [checking,setChecking] = useState(true);
   const [rows,setRows] = useState<Transaction[]>([]);
-  const [goal,setGoal] = useState<Goal|null>(null);
   const [loading,setLoading] = useState(false);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
@@ -65,10 +63,9 @@ export default function FinancePage() {
   const loadData = async (uid:string) => {
     if(!supabase)return;
     setLoading(true);setError("");
-    let query=supabase.from("financial_transactions")
+    const query=supabase.from("financial_transactions")
       .select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at")
       .eq("user_id",uid).order("occurred_on",{ascending:false}).limit(1000);
-    if(rangeStart) query=query.gte("occurred_on",rangeStart);
     const [txResult,goalResult]=await Promise.all([
       query,
       supabase.from("monthly_goals").select("id,user_id,month,target_sales,target_profit")
@@ -79,7 +76,6 @@ export default function FinancePage() {
     if(goalResult.error)setError(current=>current||"No se pudo cargar el objetivo mensual.");
     else {
       const g=goalResult.data as Goal|null;
-      setGoal(g);
       setTargetSales(g?String(g.target_sales):"1000");
       setTargetProfit(g?String(g.target_profit):"300");
     }
@@ -88,13 +84,14 @@ export default function FinancePage() {
 
   useEffect(()=>{if(user)void loadData(user.id);else{setRows([]);setGoal(null);}},[user?.id,rangeStart,goalMonth]);
 
+  const filteredRows=useMemo(()=>rangeStart?rows.filter(r=>r.occurred_on>=rangeStart):rows,[rows,rangeStart]);
   const totals=useMemo(()=>{
     const paidIncome=rows.filter(r=>r.type==="income"&&r.payment_status==="paid").reduce((n,r)=>n+Number(r.amount),0);
     const paidExpense=rows.filter(r=>r.type==="expense"&&r.payment_status==="paid").reduce((n,r)=>n+Number(r.amount),0);
     const pending=rows.filter(r=>r.type==="income"&&r.payment_status==="pending").reduce((n,r)=>n+Number(r.amount),0);
     const totalIncome=rows.filter(r=>r.type==="income"&&r.payment_status!=="void").reduce((n,r)=>n+Number(r.amount),0);
     return {paidIncome,paidExpense,profit:paidIncome-paidExpense,pending,totalIncome};
-  },[rows]);
+  },[filteredRows]);
 
   const chart=useMemo(()=>{
     const now=new Date();
@@ -107,11 +104,10 @@ export default function FinancePage() {
     });
   },[rows]);
   const chartMax=Math.max(1,...chart.flatMap(x=>[x.income,x.expense]));
-  const filteredRows=rows;
   const monthIncome=rows.filter(r=>r.type==="income"&&r.payment_status==="paid"&&r.occurred_on.slice(0,7)===goalMonth.slice(0,7)).reduce((n,r)=>n+Number(r.amount),0);
   const monthExpense=rows.filter(r=>r.type==="expense"&&r.payment_status==="paid"&&r.occurred_on.slice(0,7)===goalMonth.slice(0,7)).reduce((n,r)=>n+Number(r.amount),0);
   const monthProfit=monthIncome-monthExpense;
-  const pct=(value:number,target:number)=>target>0?Math.min(100,Math.max(0,value/target*100)):0;
+  const pct=(value:number,target:number)=>target>0?Math.min(1,Math.max(0,value/target)):0;
 
   const saveTransaction=async(e:FormEvent)=>{
     e.preventDefault();
@@ -147,7 +143,7 @@ export default function FinancePage() {
       .select("id,user_id,month,target_sales,target_profit").single();
     setSaving(false);
     if(goalError){setError("No se pudo guardar el objetivo mensual.");return;}
-    setGoal(data as Goal);setNotice("Objetivos actualizados.");
+    setNotice("Objetivos actualizados.");
   };
 
   const exportCsv=()=>{
