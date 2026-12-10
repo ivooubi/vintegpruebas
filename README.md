@@ -91,5 +91,5 @@ Una persona adulta responsable debe revisar y gestionar las cuentas comerciales,
 - Corregir kilos, compra o envío de un lote recalcula el peso disponible y los costes unitarios.
 - Al marcar una prenda como vendida, Finanzas registra ingreso y coste de mercancía vendida vinculados a la prenda. El margen por prenda es el precio cobrado menos el coste asignado.
 - El coste de mercancía vendida se reconoce en la fecha de venta para calcular margen/beneficio; no representa un nuevo pago de caja en esa fecha. No registrar además ese mismo coste como gasto manual o se duplicará el cálculo.
-- Las migraciones remotas están versionadas en Supabase como `20261210210651_add_weight_based_inventory_cost_allocation` y `20261210211325_refresh_remaining_kg_when_detaching_items`, conservadas en `supabase/migrations/`.
+- Las migraciones remotas están versionadas en Supabase como `20261210210651_add_weight_based_inventory_cost_allocation`, `20261210211325_refresh_remaining_kg_when_detaching_items` y `20261210211840_tighten_inventory_weight_precision`, conservadas en `supabase/migrations/`.
 - La comprobación end-to-end con una cuenta autenticada sigue pendiente: el proyecto no tiene usuarios ni datos de inventario. No se crearon cuentas o datos de prueba.
