@@ -178,16 +178,23 @@ export default function OrdersInventoryPage({initialView}:{initialView:View}) {
         </form>
       </section>}
       <section className="workspace-panel oi-section"><div className="workspace-panel-head"><div><h2>Lotes recibidos</h2><p>Se crean automáticamente cuando un pedido pasa a entregado.</p></div></div>
-        {filteredBatches.length? <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Lote</th><th>Recibido</th><th>Asignado</th><th>Sin desglosar</th><th>Compra</th><th>Envío</th><th>Coste/kg</th><th></th></tr></thead><tbody>{filteredBatches.map(b=><tr key={b.id}>
-          <td><strong>{b.lot_name}</strong><small className="oi-muted">{b.source_order_number??"Lote manual"}</small></td>
-          <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0.001" step="0.001" value={editBatchTotalKg} onChange={e=>setEditBatchTotalKg(e.target.value)}/>:Number(b.total_kg).toLocaleString("es-ES",{maximumFractionDigits:3})+" kg"}</td>
-          <td>{(Number(b.total_kg)-Number(b.remaining_kg)).toLocaleString("es-ES",{maximumFractionDigits:3})} kg</td>
-          <td><strong>{Number(b.remaining_kg).toLocaleString("es-ES",{maximumFractionDigits:3})} kg</strong></td>
-          <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0" step="0.01" value={editBatchCost} onChange={e=>setEditBatchCost(e.target.value)}/>:money(Number(b.total_cost))}</td>
-          <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0" step="0.01" value={editBatchShipping} onChange={e=>setEditBatchShipping(e.target.value)}/>:money(Number(b.shipping_cost))}</td>
-          <td>{money((Number(b.total_cost)+Number(b.shipping_cost))/Number(b.total_kg))}/kg</td>
-          <td>{editingBatchId===b.id?<div className="oi-actions"><button className="workspace-text-btn" onClick={()=>void saveBatch(b)} disabled={saving}>Guardar</button><button className="workspace-text-btn" onClick={()=>setEditingBatchId(null)}>Cancelar</button></div>:<button className="workspace-text-btn" onClick={()=>startBatchEdit(b)}>Costes</button>}</td>
-        </tr>)}</tbody></table></div>:<div className="oi-empty"><Boxes size={22}/><strong>Tu inventario de lotes está vacío.</strong><p>Cuando un pedido se marque como entregado, el lote se incorporará aquí.</p></div>}
+        {filteredBatches.length? <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Lote</th><th>Recibido</th><th>Asignado</th><th>Sin desglosar</th><th>Compra</th><th>Envío</th><th>Coste/kg</th><th>Ventas</th><th>Margen realizado</th><th></th></tr></thead><tbody>{filteredBatches.map(b=>{
+          const sold=items.filter(i=>i.batch_id===b.id&&i.status==="sold");
+          const batchSales=sold.reduce((n,i)=>n+Number(i.sold_price??0),0);
+          const batchCost=sold.reduce((n,i)=>n+Number(i.cost),0);
+          return <tr key={b.id}>
+            <td><strong>{b.lot_name}</strong><small className="oi-muted">{b.source_order_number??"Lote manual"}</small></td>
+            <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0.001" step="0.001" value={editBatchTotalKg} onChange={e=>setEditBatchTotalKg(e.target.value)}/>:Number(b.total_kg).toLocaleString("es-ES",{maximumFractionDigits:3})+" kg"}</td>
+            <td>{(Number(b.total_kg)-Number(b.remaining_kg)).toLocaleString("es-ES",{maximumFractionDigits:3})} kg</td>
+            <td><strong>{Number(b.remaining_kg).toLocaleString("es-ES",{maximumFractionDigits:3})} kg</strong></td>
+            <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0" step="0.01" value={editBatchCost} onChange={e=>setEditBatchCost(e.target.value)}/>:money(Number(b.total_cost))}</td>
+            <td>{editingBatchId===b.id?<input className="oi-inline-number" type="number" min="0" step="0.01" value={editBatchShipping} onChange={e=>setEditBatchShipping(e.target.value)}/>:money(Number(b.shipping_cost))}</td>
+            <td>{money((Number(b.total_cost)+Number(b.shipping_cost))/Number(b.total_kg))}/kg</td>
+            <td>{money(batchSales)}</td>
+            <td><strong className={batchSales-batchCost>=0?"oi-margin-positive":"finance-negative"}>{money(batchSales-batchCost)}</strong></td>
+            <td>{editingBatchId===b.id?<div className="oi-actions"><button className="workspace-text-btn" onClick={()=>void saveBatch(b)} disabled={saving}>Guardar</button><button className="workspace-text-btn" onClick={()=>setEditingBatchId(null)}>Cancelar</button></div>:<button className="workspace-text-btn" onClick={()=>startBatchEdit(b)}>Editar lote</button>}</td>
+          </tr>;
+        })}</tbody></table></div>:<div className="oi-empty"><Boxes size={22}/><strong>Tu inventario de lotes está vacío.</strong><p>Cuando un pedido se marque como entregado, el lote se incorporará aquí.</p></div>}
       </section>
       <section className="workspace-panel oi-section"><div className="workspace-panel-head"><div><h2>Prendas individuales</h2><p>Desglosa tus lotes y controla el estado de cada prenda.</p></div></div>
         {filteredItems.length?<div className="workspace-table-wrap"><table className="workspace-table"><thead><tr><th>Prenda</th><th>Marca / talla</th><th>Lote</th><th>Peso</th><th>Coste asignado</th><th>Precio venta</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>{filteredItems.map(item=><tr key={item.id}>
