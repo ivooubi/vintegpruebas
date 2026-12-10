@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
   Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp, Clock3,
-  Command, CreditCard, LayoutDashboard, LogOut, Menu, MessageCircle,
+  LayoutDashboard, Menu, MessageCircle,
   Package, Plus, Search, Settings, ShoppingBag, Sparkles, Sun, Moon,
-  Truck, X
+  Truck
 } from "lucide-react";
 
 type Section = "Panel" | "Catálogo" | "Pedidos" | "Inventario" | "Finanzas" | "Calculadoras" | "Chat";
@@ -129,7 +129,7 @@ function App() {
   );
 }
 
-function Metric({ icon, label, value, delta, tone }: { icon: React.ReactNode; label: string; value: string; delta: string; tone: "neutral" | "up" }) {
+function Metric({ icon, label, value, delta, tone }: { icon: ReactNode; label: string; value: string; delta: string; tone: "neutral" | "up" }) {
   return <article className="metric-card"><div className="metric-top"><span className="metric-icon">{icon}</span><span className={tone === "up" ? "metric-trend positive" : "metric-trend"}>{tone === "up" ? <ArrowUpRight size={14}/> : <ArrowDownRight size={14}/>} {delta}</span></div><span className="metric-label">{label}</span><strong className="metric-value">{value}</strong></article>;
 }
 
