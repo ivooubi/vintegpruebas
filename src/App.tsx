@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "./lib/supabase";
 import WorkspacePage from "./WorkspacePages";
 import ChatPage from "./ChatPage";
+import FinancePage from "./FinancePage";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Boxes,
   Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp,
@@ -174,7 +175,9 @@ function App() {
               <section className="lots-grid">{lots.slice(0,3).map(lot=><LotCard key={lot.id} lot={lot} onAdd={()=>addLot(lot)}/>)}</section>
               <section className="lower-grid"><article className="panel-card"><div className="card-heading"><div><h3>Pedidos por llegar</h3><p>Compras que todavía están en camino.</p></div><button className="icon-button" onClick={()=>go("Pedidos")}><ArrowRight size={17}/></button></div><div className="order-line"><div className="order-icon"><Truck size={18}/></div><div className="order-copy"><strong>Pedido de demostración</strong><span>El seguimiento se activará al conectar Supabase.</span></div><span className="status status-wait">Ejemplo</span></div></article><article className="panel-card"><div className="card-heading"><div><h3>Objetivo mensual</h3><p>Tu progreso de ventas.</p></div><span className="goal-month">DEMO</span></div><div className="goal-value"><strong>640 €</strong><span>de 1.000 €</span></div><div className="progress-track"><div className="progress-fill"/></div><div className="goal-foot"><span>Datos ilustrativos</span><span>Se configurará después</span></div></article></section>
             </>
-          ) : active==="Pedidos" || active==="Inventario" || active==="Finanzas" || active==="Calculadoras" ? (
+          ) : active==="Finanzas" ? (
+            <FinancePage/>
+          ) : active==="Pedidos" || active==="Inventario" || active==="Calculadoras" ? (
             <WorkspacePage page={active}/>
           ) : active==="Chat" ? (
             <ChatPage/>
