@@ -10,7 +10,10 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - Estructura inicial de pedidos, inventario, finanzas y seis calculadoras.
 - Solicitudes de compra reales temporalmente desactivadas hasta completar la protección contra abuso y revisar el flujo de privacidad.
 - No hay pagos online.
-- Inicio de sesión, chat privado, finanzas persistentes, exportaciones y administración siguen pendientes de implementación.
+- Chat privado conectado a Supabase: acceso obligatorio con email/contraseña o Google, conversación guardada por cuenta, historial y mensajes en tiempo real.
+- El proveedor Google debe activarse en Supabase Auth y configurarse su URL de retorno antes de usar ese método.
+- El chat está limitado a texto por ahora. Las imágenes y archivos no se habilitarán hasta tener operativo y probado el borrado automático a las 72 horas.
+- Finanzas persistentes, exportaciones y panel de administración siguen pendientes de implementación.
 
 ## Stack
 
@@ -48,11 +51,11 @@ El workflow de despliegue está en `.github/workflows/deploy.yml`. Para activarl
 3. Añadir las variables de Actions `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Ejecutar de nuevo **Deploy Vinteg to GitHub Pages**.
 
-El workflow compila correctamente, pero el despliegue devuelve 404 mientras Pages no esté habilitado en los ajustes del repositorio.
+El workflow está preparado. Pages debe habilitarse en los ajustes del repositorio antes de poder verificar el despliegue.
 
 ## Alcance aprobado
 
-Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para las decisiones completas: catálogo, solicitudes sin pago, pedidos por llegar, inventario por lotes y prendas, finanzas, calculadoras, chat con inicio de sesión obligatorio y eliminación automática de imágenes del chat a las 72 horas.
+Consulta [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) para las decisiones completas: catálogo, solicitudes sin pago, pedidos por llegar, inventario por lotes y prendas, finanzas, calculadoras, chat con inicio de sesión obligatorio y eliminación automática de imágenes del chat a las 72 horas (todavía pendiente de activar; el chat actual solo admite texto).
 
 ## Antes de usar con clientes
 
