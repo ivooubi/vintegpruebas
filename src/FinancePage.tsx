@@ -121,7 +121,7 @@ export default function FinancePage() {
     const payload={user_id:user.id,type:kind,category,description:description.trim()||null,amount:value,payment_status:paymentStatus,occurred_on:date};
     const result=editingId
       ? await supabase.from("financial_transactions").update(payload).eq("id",editingId).eq("user_id",user.id).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at,inventory_item_id,inventory_item_cost_id").single()
-      : await supabase.from("financial_transactions").insert(payload).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at,inventory_item_id").single();
+      : await supabase.from("financial_transactions").insert(payload).select("id,user_id,type,category,description,amount,payment_status,occurred_on,created_at,inventory_item_id,inventory_item_cost_id").single();
     setSaving(false);
     if(result.error||!result.data){setError("No se pudo guardar el movimiento. "+(result.error?.message??""));return;}
     const saved=result.data as Transaction;
