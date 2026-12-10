@@ -13,11 +13,11 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - Seis calculadoras disponibles en el espacio reseller.
 - Solicitudes de compra reales temporalmente desactivadas hasta completar la protección contra abuso y revisar el flujo de privacidad.
 - Centro legal preliminar en la interfaz: aviso legal, privacidad, cookies/almacenamiento, condiciones de compra, envíos/devoluciones y contacto/derechos. Los datos del titular que faltan aparecen como pendientes; no son documentos definitivos.
-- Registro y chat temporalmente desactivados mientras se completa la revisión del responsable, el canal de derechos y los contratos con proveedores. No hay usuarios ni registros de pedidos, chat, finanzas o inventario en Supabase al hacer esta revisión.
+- Inicio de sesión con correo y contraseña integrado con Supabase Auth para cuentas existentes. El acceso a Panel, Pedidos, Inventario, Finanzas, Calculadoras y Chat exige una sesión; el catálogo permanece público. El alta de cuentas, OAuth de Google y el chat siguen desactivados hasta completar la revisión adulta/legal y configurar sus proveedores. No había usuarios registrados en Supabase al preparar esta función.
 - No se cargan Google Fonts ni imágenes remotas de Unsplash en el catálogo demo. Las imágenes de muestra son locales; las imágenes reales de catálogo usan el bucket público lot-images de Supabase y no deben contener datos personales.
 - No se ha añadido un banner de cookies porque el código revisado no incorpora analítica ni publicidad; Supabase Auth utiliza localStorage para persistir la sesión solicitada. Se requiere auditoría de navegador antes de publicar y CMP previo si se incorporan tecnologías no necesarias.
 - No hay pagos online.
-- El código del chat privado y la autenticación están preparados, pero el registro y el chat se encuentran temporalmente bloqueados por revisión legal. No hay cuentas ni mensajes almacenados.
+- La autenticación de acceso existente ya está conectada. No se permite el autorregistro desde la web y no se han creado usuarios de prueba. La recuperación de cuentas y el proveedor Google quedan pendientes de la configuración y revisión correspondientes.
 - Google OAuth no debe activarse hasta completar la revisión de privacidad, configurar el proveedor y documentar sus tratamientos.
 - No se habilitarán imágenes ni archivos en el chat hasta tener operativo y probado el borrado automático y la política de conservación.
 - Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV.
