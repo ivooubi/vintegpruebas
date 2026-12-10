@@ -28,12 +28,12 @@ const sections: { label: Section; icon: typeof LayoutDashboard }[] = [
 
 // Productos, precios y stock completamente ficticios para maquetar. Se sustituirán por los datos reales.
 const demoLots: Lot[] = [
-  { id: "VT-014", name: "Vintage mix", category: "Selección mixta · Calidad A/B", group: "Mixto", quality: "A/B", price: 18, minimum: 1, stock: 35, image: "/vinteg-demo-placeholder.svg", tag: "Más vendido", tiers: [{min:1,price:18},{min:5,price:17.5},{min:10,price:17},{min:15,price:16.5}] },
-  { id: "VT-021", name: "Sportswear retro", category: "Sudaderas y camisetas deportivas", group: "Deportivo", quality: "A/B", price: 19.5, minimum: 2, stock: 22, image: "/vinteg-demo-placeholder.svg", tag: "Nuevo", tiers: [{min:2,price:19.5},{min:5,price:19}] },
-  { id: "VT-008", name: "Denim selection", category: "Vaqueros · Diferentes cortes", group: "Denim", quality: "A", price: 17, minimum: 3, stock: 40, image: "/vinteg-demo-placeholder.svg", tag: "Stock limitado", tiers: [{min:3,price:17},{min:10,price:16.5}] },
-  { id: "VT-033", name: "Knitwear vintage", category: "Jerséis y punto", group: "Mixto", quality: "A/B", price: 16.5, minimum: 2, stock: 18, image: "/vinteg-demo-placeholder.svg", tag: "Selección", tiers: [{min:2,price:16.5},{min:8,price:16}] },
-  { id: "VT-040", name: "Outdoor & utility", category: "Chaquetas y prendas outdoor", group: "Outdoor", quality: "B", price: 20, minimum: 2, stock: 16, image: "/vinteg-demo-placeholder.svg", tag: "Edición", tiers: [{min:2,price:20},{min:6,price:19}] },
-  { id: "VT-052", name: "Shirts selection", category: "Camisas vintage variadas", group: "Mixto", quality: "A/B", price: 15.5, minimum: 1, stock: 28, image: "/vinteg-demo-placeholder.svg", tag: "Precio especial", tiers: [{min:1,price:15.5},{min:10,price:15}] },
+  { id: "VT-014", name: "Vintage mix", category: "Selección mixta · Calidad A/B", group: "Mixto", quality: "A/B", price: 18, minimum: 1, stock: 35, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Más vendido", tiers: [{min:1,price:18},{min:5,price:17.5},{min:10,price:17},{min:15,price:16.5}] },
+  { id: "VT-021", name: "Sportswear retro", category: "Sudaderas y camisetas deportivas", group: "Deportivo", quality: "A/B", price: 19.5, minimum: 2, stock: 22, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Nuevo", tiers: [{min:2,price:19.5},{min:5,price:19}] },
+  { id: "VT-008", name: "Denim selection", category: "Vaqueros · Diferentes cortes", group: "Denim", quality: "A", price: 17, minimum: 3, stock: 40, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Stock limitado", tiers: [{min:3,price:17},{min:10,price:16.5}] },
+  { id: "VT-033", name: "Knitwear vintage", category: "Jerséis y punto", group: "Mixto", quality: "A/B", price: 16.5, minimum: 2, stock: 18, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Selección", tiers: [{min:2,price:16.5},{min:8,price:16}] },
+  { id: "VT-040", name: "Outdoor & utility", category: "Chaquetas y prendas outdoor", group: "Outdoor", quality: "B", price: 20, minimum: 2, stock: 16, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Edición", tiers: [{min:2,price:20},{min:6,price:19}] },
+  { id: "VT-052", name: "Shirts selection", category: "Camisas vintage variadas", group: "Mixto", quality: "A/B", price: 15.5, minimum: 1, stock: 28, image: import.meta.env.BASE_URL + "vinteg-demo-placeholder.svg", tag: "Precio especial", tiers: [{min:1,price:15.5},{min:10,price:15}] },
 ];
 type CartLine = { lot: Lot; kg: number };
 const euro = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
