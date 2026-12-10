@@ -40,11 +40,9 @@ function App() {
   const [lots, setLots] = useState<Lot[]>(demoLots);
   const [liveCatalog, setLiveCatalog] = useState(false);
   const [catalogHasDemo, setCatalogHasDemo] = useState(false);
-  const [catalogHasDemoLots, setCatalogHasDemoLots] = useState(false);
   const [catalogMessage, setCatalogMessage] = useState("");
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [submittedOrderNumber, setSubmittedOrderNumber] = useState("");
-  const [orderError, setOrderError] = useState("");
   const [dark, setDark] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [query, setQuery] = useState("");
@@ -108,10 +106,6 @@ function App() {
     void loadLots();
     return () => { cancelled = true; };
   }, []);
-
-  const submitOrder = async () => {
-    setOrderError("La recepción de pedidos reales está temporalmente desactivada mientras se termina de proteger el formulario y configurar las condiciones de compra. Esta vista es una demostración.");
-  };
 
   const go = (section: Section) => { setActive(section); setMobileMenu(false); setCartOpen(false); };
   const filteredLots = useMemo(() => lots.filter(lot =>
@@ -196,8 +190,8 @@ function App() {
           <p className="drawer-note">Completa tus datos para enviar la solicitud. No se realizará ningún pago online.</p>
           <div className="checkout-form"><label>Nombre y apellidos<input value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Tu nombre"/></label><label>Correo electrónico<input type="email" value={customerEmail} onChange={e=>setCustomerEmail(e.target.value)} placeholder="nombre@correo.com"/></label><label>Teléfono<input value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} placeholder="Teléfono de contacto"/></label><label>Dirección de envío<textarea value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)} placeholder="Dirección, localidad y código postal"/></label></div>
           <div className="drawer-total"><span>Total estimado de lotes</span><strong>{euro(cartTotal)}</strong><small>El envío se calculará manualmente por Vinteg. No se cobrará ahora.</small></div>
-          {orderError&&<p className="form-error" role="alert">{orderError}</p>}
-          <button className="button button-dark drawer-cta" disabled={!customerName.trim()||!customerEmail.includes("@")||!customerPhone.trim()||!customerAddress.trim()||submittingOrder||true} onClick={()=>void submitOrder()}>"Solicitudes reales próximamente" <ArrowRight size={16}/></button>
+          <p className="drawer-note">Las solicitudes reales están desactivadas mientras se termina de proteger el formulario y revisar las condiciones de compra.</p>
+          <button className="button button-dark drawer-cta" disabled={true}>Solicitudes reales próximamente <ArrowRight size={16}/></button>
           <button className="back-link" onClick={()=>setCheckout(false)}>Volver al carrito</button>
         </> : <>
           {cart.length===0?<div className="empty-state">Tu carrito está vacío.</div>:<div className="cart-lines">{cart.map(line=><div className="cart-line" key={line.lot.id}><img src={line.lot.image} alt=""/><div className="cart-line-info"><strong>{line.lot.name}</strong><span>{euro(unitPrice(line.lot,line.kg))} / kg</span><div className="quantity-control"><button aria-label="Quitar un kilo" onClick={()=>updateKg(line.lot.id,line.kg-1)} disabled={line.kg<=line.lot.minimum}><Minus size={13}/></button><b>{line.kg} kg</b><button aria-label="Añadir un kilo" onClick={()=>updateKg(line.lot.id,line.kg+1)} disabled={line.kg>=line.lot.stock}><Plus size={13}/></button></div></div><div className="cart-line-end"><strong>{euro(line.kg*unitPrice(line.lot,line.kg))}</strong><button className="remove-line" aria-label="Eliminar lote" onClick={()=>removeLine(line.lot.id)}><Trash2 size={15}/></button></div></div>)}</div>}
