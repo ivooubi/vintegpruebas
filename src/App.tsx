@@ -8,7 +8,7 @@ import LegalPage, { type LegalPageId } from "./LegalPages";
 import AuthPage from "./AuthPage";
 import DashboardPage from "./DashboardPage";
 import {
-  ArrowRight, Bell, Calculator, CircleHelp, LayoutDashboard, LogIn,
+  ArrowRight, Bell, Calculator, LayoutDashboard, LogIn,
   LogOut, Menu, MessageCircle, Minus, Package, Plus, ReceiptText, Search,
   Settings, ShoppingBag, SlidersHorizontal, Sparkles, Sun, Moon, X, Wallet,
   List, Grid2X2, Trash2, ShoppingCart, CheckCircle2
