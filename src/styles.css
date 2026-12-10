@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-:root{font-family:'DM Sans',sans-serif;color:#20201d;background:#f7f5ef;font-synthesis:none;text-rendering:optimizeLegibility}
+
+:root{font-family:Arial,Helvetica,sans-serif;color:#20201d;background:#f7f5ef;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}
 body{margin:0;min-width:320px}
 button,input{font:inherit}
@@ -164,3 +164,35 @@ button{cursor:pointer}
 
 .finance-auto-source{display:inline-flex;margin-top:4px;padding:3px 6px;border-radius:5px;background:var(--accent-soft);color:var(--text);font-size:9px}
 .finance-auto-lock{color:var(--muted);font-size:9px;white-space:nowrap}
+
+
+/* Provisional legal centre */
+.legal-page{max-width:980px;margin:0 auto;padding:12px 0 34px}
+.legal-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;color:var(--muted);font-size:9px;letter-spacing:1.3px;font-weight:700}
+.legal-back{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--text);font-size:11px;padding:8px 0;cursor:pointer}
+.legal-heading{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.legal-icon{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;flex:none}
+.legal-heading h1{font:600 27px 'Space Grotesk',Arial,sans-serif;letter-spacing:-.8px;margin:5px 0}
+.legal-heading h1 span{color:var(--accent)}
+.legal-heading p{margin:0;color:var(--muted);font-size:11px}
+.legal-warning{border:1px solid rgba(180,120,35,.35);background:rgba(215,170,43,.09);border-radius:10px;padding:14px 16px;margin:18px 0;color:var(--text)}
+.legal-warning strong{font-size:11px}
+.legal-warning p{font-size:10px;line-height:1.6;margin:6px 0 0;color:var(--muted)}
+.legal-nav{display:flex;gap:6px;overflow:auto;padding:2px 0 12px;margin-bottom:14px}
+.legal-nav button,.legal-bottom-nav button{flex:none;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);padding:8px 10px;font-size:10px;cursor:pointer}
+.legal-nav button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.legal-document{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;line-height:1.7;color:var(--text);font-size:12px}
+.legal-document h2{font:600 15px 'Space Grotesk',Arial,sans-serif;margin:22px 0 8px;letter-spacing:-.2px}
+.legal-document h2:first-child{margin-top:0}
+.legal-document p{margin:8px 0;color:var(--muted)}
+.legal-document ul{padding-left:19px;color:var(--muted)}
+.legal-document li{margin:7px 0}
+.legal-document b{color:var(--text)}
+.legal-document a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.legal-source-note{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;color:var(--muted);font-size:10px}
+.legal-bottom-nav{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.legal-footer{display:flex;flex-direction:column;align-items:center;gap:9px}
+.legal-footer nav{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.legal-footer button{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline;text-underline-offset:3px;padding:3px;cursor:pointer}
+.legal-gate{max-width:540px;margin:50px auto;padding:30px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+@media(max-width:700px){.legal-page{padding:8px 0 24px}.legal-heading h1{font-size:23px}.legal-document{padding:17px;font-size:11px}.legal-nav{margin-right:-12px}.legal-footer nav{gap:4px}}
