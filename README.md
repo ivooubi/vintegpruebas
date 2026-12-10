@@ -15,7 +15,7 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - El chat está limitado a texto por ahora. Las imágenes y archivos no se habilitarán hasta tener operativo y probado el borrado automático a las 72 horas.
 - Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV.
 - Los movimientos financieros y objetivos están protegidos por RLS para que cada cuenta autenticada solo gestione sus propios registros.
-- Exportación Excel/PDF, edición de movimientos, integración de pedidos e inventario con finanzas y panel de administración siguen pendientes.
+- Exportación Excel/PDF, integración automática de pedidos e inventario con finanzas y panel de administración siguen pendientes.
 
 ## Stack
 
@@ -53,7 +53,7 @@ El workflow de despliegue está en `.github/workflows/deploy.yml`. Para activarl
 3. Añadir las variables de Actions `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Ejecutar de nuevo **Deploy Vinteg to GitHub Pages**.
 
-El workflow está preparado. Pages debe habilitarse en los ajustes del repositorio antes de poder verificar el despliegue.
+El workflow está preparado. Pages debe habilitarse en los ajustes del repositorio antes de poder verificar el despliegue. La última ejecución de compilación disponible corresponde a un commit anterior y falló por código sin uso; esos avisos se han corregido en commits posteriores, pero falta una ejecución nueva que confirme el build.
 
 ## Alcance aprobado
 
