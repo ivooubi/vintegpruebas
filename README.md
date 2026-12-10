@@ -7,7 +7,10 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - Interfaz responsive para escritorio y móvil, con barra lateral en escritorio y navegación adaptada a móvil.
 - Catálogo conectado a Supabase y con lotes de demostración claramente identificados.
 - Filtros, vista de tarjetas/tabla, carrito multi-lote y precios por tramos independientes para cada lote.
-- Estructura inicial de pedidos, inventario, finanzas y seis calculadoras.
+- Pedidos conectados a Supabase: cada reseller autenticado consulta sus pedidos y el estado de cada lote.
+- Inventario conectado a Supabase: al marcar un pedido como entregado, el trigger existente crea el lote recibido; el reseller puede añadir prendas individuales, asociarlas a un lote, guardar coste y precio previsto y actualizar su estado.
+- Los pedidos y el inventario son privados por usuario mediante RLS. Se retiraron todos los permisos de `anon` sobre pedidos, líneas de pedido y tablas de inventario.
+- Seis calculadoras disponibles en el espacio reseller.
 - Solicitudes de compra reales temporalmente desactivadas hasta completar la protección contra abuso y revisar el flujo de privacidad.
 - No hay pagos online.
 - Chat privado conectado a Supabase: acceso obligatorio con email/contraseña o Google, conversación guardada por cuenta, historial y mensajes en tiempo real.
@@ -15,7 +18,7 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 - El chat está limitado a texto por ahora. Las imágenes y archivos no se habilitarán hasta tener operativo y probado el borrado automático a las 72 horas.
 - Finanzas conectadas a Supabase: ingresos, gastos, cobros pendientes, beneficio neto, objetivos mensuales, gráfica de evolución y exportación CSV.
 - Los movimientos financieros y objetivos están protegidos por RLS para que cada cuenta autenticada solo gestione sus propios registros.
-- Exportación Excel/PDF, integración automática de pedidos e inventario con finanzas y panel de administración siguen pendientes.
+- Las ventas de prendas todavía no generan movimientos financieros automáticos. La sincronización completa entre pedidos, inventario y finanzas, exportación Excel/PDF y panel de administración siguen pendientes.
 
 ## Stack
 
@@ -25,7 +28,7 @@ Plataforma de proveedor de ropa vintage al kilo con espacio privado para reselle
 
 ## Verificación del frontend
 
-La comprobación automatizada ejecuta `npm run build`, que realiza el chequeo de TypeScript y genera la versión de producción con Vite. El build debe estar en verde antes de activar el despliegue público.
+La comprobación automatizada ejecuta `npm run build`, que realiza el chequeo de TypeScript y genera la versión de producción con Vite. Se ejecuta al abrir o actualizar una PR contra `main`, no en cada push, para evitar avisos repetidos por cada commit. El despliegue de Pages es manual hasta completar su configuración.
 
 ## Desarrollo local
 
@@ -57,7 +60,7 @@ El workflow de despliegue está en `.github/workflows/deploy.yml`. Para activarl
 3. Añadir las variables de Actions `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Ejecutar de nuevo **Deploy Vinteg to GitHub Pages**.
 
-La comprobación de TypeScript y Vite terminó correctamente en la PR #3. Durante la instalación, npm informó de una vulnerabilidad de severidad alta en una dependencia; todavía debe identificarse y revisarse antes de producción. Pages debe habilitarse en los ajustes del repositorio para verificar el despliegue público.
+La comprobación de TypeScript y Vite terminó correctamente en la PR #3, que verificó una versión anterior a la sección de pedidos e inventario actual. Una ejecución anterior también informó de una vulnerabilidad de severidad alta en una dependencia; está pendiente identificarla y revisarla antes de producción. Pages debe habilitarse en los ajustes del repositorio para verificar el despliegue público.
 
 ## Alcance aprobado
 
