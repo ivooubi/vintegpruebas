@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
 
 
 :root{font-family:Arial,Helvetica,sans-serif;color:#20201d;background:#f7f5ef;font-synthesis:none;text-rendering:optimizeLegibility}
@@ -284,7 +285,7 @@ button{cursor:pointer}
 @media(max-width:700px){.dashboard-page{padding-top:0}.dashboard-welcome{align-items:flex-start;flex-direction:column;margin-bottom:20px}.dashboard-welcome h1{font-size:29px}.dashboard-welcome .button{min-height:38px}.dashboard-kpis{gap:9px}.dashboard-kpi{padding:13px}.dashboard-kpi>strong{font-size:19px}.dashboard-kpi>small{font-size:8px}.dashboard-panel{padding:14px}.dashboard-bottom-grid{grid-template-columns:1fr}.dashboard-chart{height:155px;gap:6px}.dashboard-chart-bars{gap:3px}.dashboard-chart-bars i{width:32%}.dashboard-first-step{align-items:flex-start;flex-direction:column}.dashboard-first-step .button{width:100%;justify-content:center}.nav-item{font-size:12px}}
 
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
+
 
 /* VINTEG — editorial vintage trade direction */
 :root{font-family:'DM Sans',Arial,sans-serif;color:#292a24;background:#f1eee5;font-synthesis:none;text-rendering:optimizeLegibility}
