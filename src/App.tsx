@@ -176,7 +176,7 @@ function App() {
             {userEmail ? <button className="button auth-top-button" onClick={() => void supabase?.auth.signOut()} title={userEmail}><LogOut size={15}/> Salir</button> : <button className="button button-dark auth-top-button" onClick={() => setShowLogin(true)}><LogIn size={15}/> Iniciar sesión</button>}
           </div>
         </header>
-        <div className="content">
+        <div className="content page-transition" key={legalPage ?? (showLogin ? "login" : active)}>
           {showLogin ? <AuthPage onSuccess={() => { setShowLogin(false); setActive("Inicio"); setLegalPage(null); }} onCancel={() => { setShowLogin(false); setActive("Catálogo"); }} /> : legalPage ? <LegalPage page={legalPage} onNavigate={setLegalPage} onBack={()=>setLegalPage(null)} /> : active==="Catálogo" ? (
             <>
               <section className="catalog-intro"><div><div className="eyebrow">STOCK PARA TU NEGOCIO</div><h1>Catálogo<span>.</span></h1><p>Explora los lotes disponibles y prepara tu solicitud de compra.</p></div><button className="button button-dark" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Carrito ({cart.length})</button></section>
